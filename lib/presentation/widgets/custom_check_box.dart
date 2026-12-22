@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:mobile_service_manager/core/constants/constants.dart';
 import 'package:signed_spacing_flex/signed_spacing_flex.dart';
 

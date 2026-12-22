@@ -1,4 +1,4 @@
-platform :osx, '10.15'
+platform :osx, '12.0'
 
 # CocoaPods analytics sends network stats synchronously affecting flutter build latency.
 ENV['COCOAPODS_DISABLE_STATS'] = 'true'
@@ -45,7 +45,7 @@ post_install do |installer|
     target.build_configurations.each do |config|
       # Ensure macOS deployment target is consistent
       # This line needs to be inside the `target.build_configurations.each do |config|` block
-      config.build_settings['MACOSX_DEPLOYMENT_TARGET'] = '10.15' # Adjust if needed
+      config.build_settings['MACOSX_DEPLOYMENT_TARGET'] = '12.0' # Adjust if needed
 
       # Add this block to enable the experimental feature for relevant pods
       if target.name == "FirebaseCoreInternal" || target.name == "GoogleUtilities" || target.name == "FirebaseSessions"

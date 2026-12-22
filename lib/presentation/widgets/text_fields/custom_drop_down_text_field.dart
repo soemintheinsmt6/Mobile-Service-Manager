@@ -1,7 +1,8 @@
 import 'package:dropdown_textfield/dropdown_textfield.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../core/constants/constants.dart';
 import '../../../core/utils/decoration.dart';
+import '../legacy_packages.dart';
 
 class CustomDropDownTextField extends StatelessWidget {
   const CustomDropDownTextField(
@@ -46,24 +47,27 @@ class CustomDropDownTextField extends StatelessWidget {
             ),
           SizedBox(
             height: 35,
-            child: DropDownTextField(
-              initialValue: initialValue,
-              textStyle: kDefaultTextStyle,
-              searchTextStyle: kDefaultTextStyle,
-              listTextStyle: kDefaultTextStyle,
-              textFieldDecoration: kTextFieldDecoration(
-                  hintText: title, borderColor: borderColor),
-              clearOption: clearOption,
-              enableSearch: enableSearch,
-              searchAutofocus: true,
-              clearIconProperty: IconProperty(
-                  icon: Icons.clear, color: Colors.grey.shade600, size: 16),
-              dropDownList: dropDownList,
-              controller: controller,
-              textFieldFocusNode: textFieldFocusNode,
-              onChanged: (item) => onChanged!(item),
-              validator: validator,
-              listPadding: ListPadding(top: 10, bottom: 10),
+            child: LegacyMaterial(
+              child: DropDownTextField(
+                initialValue: initialValue,
+                textStyle: kDefaultTextStyle,
+                searchTextStyle: kDefaultTextStyle,
+                listTextStyle: kDefaultTextStyle,
+                textFieldDecoration: kTextFieldDecoration(
+                        hintText: title, borderColor: borderColor)
+                    .toLegacy(),
+                clearOption: clearOption,
+                enableSearch: enableSearch,
+                searchAutofocus: true,
+                clearIconProperty: IconProperty(
+                    icon: Icons.clear, color: Colors.grey.shade600, size: 16),
+                dropDownList: dropDownList,
+                controller: controller,
+                textFieldFocusNode: textFieldFocusNode,
+                onChanged: (item) => onChanged!(item),
+                validator: validator,
+                listPadding: ListPadding(top: 10, bottom: 10),
+              ),
             ),
           ),
         ],

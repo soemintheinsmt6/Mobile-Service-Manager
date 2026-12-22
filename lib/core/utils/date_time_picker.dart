@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:omni_datetime_picker/omni_datetime_picker.dart';
 
+import '../../presentation/widgets/legacy_packages.dart';
 import '../constants/app_colors.dart';
 
 Future<DateTime?> showDateTimePicker(
@@ -25,14 +25,7 @@ Future<DateTime?> showDateTimePicker(
       maxWidth: 350,
       maxHeight: 650,
     ),
-    theme: ThemeData(
-      colorScheme: ColorScheme.fromSeed(
-        primary: AppColors.primaryButton,
-        seedColor: Colors.white,
-        brightness: Brightness.light,
-      ),
-      textTheme: GoogleFonts.montserratTextTheme(Theme.of(context).textTheme),
-    ),
+    theme: legacyPickerTheme(context, primary: AppColors.primaryButton),
     transitionBuilder: (context, anim1, anim2, child) {
       return FadeTransition(
           opacity: anim1.drive(

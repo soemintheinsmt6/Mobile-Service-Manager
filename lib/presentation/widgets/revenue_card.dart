@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mobile_service_manager/data/models/revenue.dart';
 import 'package:mobile_service_manager/core/utils/extension.dart';
 import 'package:mobile_service_manager/l10n/app_localizations.dart';

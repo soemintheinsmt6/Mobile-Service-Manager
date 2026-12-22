@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mobile_service_manager/l10n/app_localizations.dart';
@@ -14,6 +14,7 @@ import 'package:mobile_service_manager/presentation/screens/service_item_list_sc
 import 'package:mobile_service_manager/presentation/screens/setting_screen.dart';
 import 'package:mobile_service_manager/presentation/screens/technician_list_screen.dart';
 import 'package:mobile_service_manager/presentation/screens/trash_list_screen.dart';
+import 'package:mobile_service_manager/presentation/widgets/legacy_packages.dart';
 import 'package:window_size/window_size.dart';
 import 'core/constants/app_colors.dart';
 import 'data/database/object_box.dart';
@@ -76,6 +77,7 @@ class MyApp extends ConsumerWidget {
 
     return MaterialApp(
       title: 'Mobile Service Manager',
+      builder: (_, child) => LegacyPackageBridge(child: child!),
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,

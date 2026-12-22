@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mobile_service_manager/core/constants/constants.dart';
 import 'package:mobile_service_manager/presentation/widgets/buttons/bar_button.dart';
 import 'package:mobile_service_manager/presentation/widgets/text_fields/custom_text_field.dart';
