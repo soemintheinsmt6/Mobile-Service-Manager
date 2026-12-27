@@ -4,7 +4,6 @@ import 'package:mobile_service_manager/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile_service_manager/core/utils/alert.dart';
 import 'package:mobile_service_manager/core/utils/extension.dart';
-import 'package:mobile_service_manager/presentation/widgets/buttons/bar_button.dart';
 import 'package:mobile_service_manager/presentation/widgets/text_fields/custom_date_picker_text_field.dart';
 import 'package:multi_dropdown/multi_dropdown.dart';
 import '../../data/models/brand.dart';
@@ -20,9 +19,13 @@ import '../widgets/custom_check_box.dart';
 import '../widgets/text_fields/custom_multi_select_drop_down_text_field.dart';
 import '../widgets/text_fields/custom_drop_down_text_field.dart';
 import '../widgets/text_fields/custom_text_form_field.dart';
+import '../widgets/text_fields/labeled_field.dart';
+import '../widgets/titled_panel.dart';
 
 class ServiceItemForm extends ConsumerStatefulWidget {
-  const ServiceItemForm({super.key});
+  const ServiceItemForm({super.key, this.isDialog = false});
+
+  final bool isDialog;
 
   @override
   ConsumerState<ServiceItemForm> createState() => _ServiceItemFormState();
@@ -179,8 +182,10 @@ class _ServiceItemFormState extends ConsumerState<ServiceItemForm> {
     final faults = ref.watch(faultsProvider);
     final t = AppLocalizations.of(context)!;
 
-    return SingleChildScrollView(
-      physics: const ClampingScrollPhysics(),
+    return TitledPanel(
+      title: t.newService,
+      showClose: widget.isDialog,
+      footer: FilledButton(onPressed: _saveServiceItem, child: Text(t.add)),
       child: Form(
         key: _formKey,
         child: Column(
@@ -287,20 +292,20 @@ class _ServiceItemFormState extends ConsumerState<ServiceItemForm> {
                 await _createDateTimePicker();
               },
             ),
-            Row(
-              children: [
-                CustomCheckBox(
-                  name: 'SIM',
-                  value: _simIncluded,
-                  onChanged: (value) {
-                    setState(() {
-                      _simIncluded = value;
-                    });
-                  },
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(left: 15.0),
-                  child: CustomCheckBox(
+            LabeledField(
+              title: t.accessories,
+              child: Row(
+                children: [
+                  CustomCheckBox(
+                    name: 'SIM',
+                    value: _simIncluded,
+                    onChanged: (value) {
+                      setState(() {
+                        _simIncluded = value;
+                      });
+                    },
+                  ),
+                  CustomCheckBox(
                     name: 'SD',
                     value: _sdIncluded,
                     onChanged: (value) {
@@ -309,13 +314,8 @@ class _ServiceItemFormState extends ConsumerState<ServiceItemForm> {
                       });
                     },
                   ),
-                ),
-              ],
-            ),
-            Container(
-              padding: const EdgeInsets.only(top: 10, bottom: 20.0),
-              width: double.infinity,
-              child: BarButton(title: t.add, onPressed: _saveServiceItem),
+                ],
+              ),
             ),
           ],
         ),

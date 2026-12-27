@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:mobile_service_manager/core/constants/app_colors.dart';
+import 'package:mobile_service_manager/core/constants/constants.dart';
 import 'package:mobile_service_manager/l10n/app_localizations.dart';
 import 'package:mobile_service_manager/data/services/backup_restore_service.dart';
 import 'package:mobile_service_manager/presentation/providers/brand_provider.dart';
@@ -11,9 +11,9 @@ import 'package:mobile_service_manager/presentation/providers/object_box_provide
 import 'package:mobile_service_manager/presentation/providers/service_item_provider.dart';
 import 'package:mobile_service_manager/presentation/providers/technician_provider.dart';
 import 'package:mobile_service_manager/core/utils/dialog.dart';
-import 'package:mobile_service_manager/presentation/widgets/buttons/bar_button.dart';
-import 'package:mobile_service_manager/presentation/widgets/glass_box.dart';
 import 'package:mobile_service_manager/presentation/widgets/info_card.dart';
+import 'package:mobile_service_manager/presentation/widgets/loading_overlay.dart';
+import 'package:mobile_service_manager/presentation/widgets/page_header.dart';
 
 class SettingScreen extends ConsumerStatefulWidget {
   const SettingScreen({super.key});
@@ -25,8 +25,16 @@ class SettingScreen extends ConsumerStatefulWidget {
 class _SettingScreenState extends ConsumerState<SettingScreen> {
   late BackupRestoreService _backupRestoreService;
   bool _isLoading = false;
-  bool _showProgress = false;
-  String _progress = '';
+  String? _progress;
+
+  void _showMessage(String message, {bool isError = false}) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: isError ? AppColors.danger : AppColors.success,
+      ),
+    );
+  }
 
   Future<void> _createBackup() async {
     final t = AppLocalizations.of(context)!;
@@ -38,26 +46,16 @@ class _SettingScreenState extends ConsumerState<SettingScreen> {
     try {
       final filePath = await _backupRestoreService.createBackup();
       if (filePath != null && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('${t.backupSuccess} $filePath'),
-            backgroundColor: Colors.green,
-          ),
-        );
+        _showMessage('${t.backupSuccess} $filePath');
       }
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('${t.backupError} $e'),
-            backgroundColor: AppColors.dangerButton,
-          ),
-        );
-      }
+      if (mounted) _showMessage('${t.backupError} $e', isError: true);
     } finally {
-      setState(() {
-        _isLoading = false;
-      });
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
     }
   }
 
@@ -71,25 +69,23 @@ class _SettingScreenState extends ConsumerState<SettingScreen> {
         content: Text(clearExisting ? t.replaceWarning : t.mergeWarning),
         actions: [
           TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: Text(t.cancel,
-                  style: const TextStyle(color: Colors.black54))),
-          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(t.cancel),
+          ),
+          FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            style: TextButton.styleFrom(
-                foregroundColor: clearExisting
-                    ? AppColors.dangerButton
-                    : AppColors.primaryButton),
+            style: FilledButton.styleFrom(
+                backgroundColor: clearExisting ? AppColors.danger : null),
             child: Text(t.restore),
           ),
         ],
       ),
     );
 
-    if (confirmed != true) return;
+    if (confirmed != true || !mounted) return;
 
     setState(() {
-      _showProgress = true;
+      _isLoading = true;
     });
 
     try {
@@ -107,27 +103,17 @@ class _SettingScreenState extends ConsumerState<SettingScreen> {
 
       if (success && mounted) {
         _loadItems();
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(t.restoreSuccess),
-            backgroundColor: Colors.green,
-          ),
-        );
+        _showMessage(t.restoreSuccess);
       }
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('${t.restoreError} $e'),
-            backgroundColor: AppColors.dangerButton,
-          ),
-        );
-      }
+      if (mounted) _showMessage('${t.restoreError} $e', isError: true);
     } finally {
-      setState(() {
-        _showProgress = false;
-      });
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _progress = null;
+        });
+      }
     }
   }
 
@@ -150,167 +136,130 @@ class _SettingScreenState extends ConsumerState<SettingScreen> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
-    final currentLocale = ref.watch(localeProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(t.settings),
-        actions: [_info(context)],
-      ),
       body: Stack(
         children: [
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  /// Language Section
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.language, size: 24),
-                          const SizedBox(width: 12),
-                          Text(
-                            t.language,
-                            style: const TextStyle(
-                                fontSize: 18, fontWeight: FontWeight.bold),
-                          ),
-                          const Spacer(),
-                          DropdownButton<Locale>(
-                            value: currentLocale,
-                            underline: const SizedBox(),
-                            borderRadius: BorderRadius.circular(12),
-                            items: [
-                              DropdownMenuItem(
-                                value: const Locale('en'),
-                                child: Text(t.english),
-                              ),
-                              DropdownMenuItem(
-                                value: const Locale('my'),
-                                child: Text(t.burmese),
-                              ),
-                            ],
-                            onChanged: (locale) {
-                              if (locale != null) {
-                                ref
-                                    .read(localeProvider.notifier)
-                                    .setLocale(locale);
-                              }
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  /// Backup Section
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            t.createBackup,
-                            style: const TextStyle(
-                                fontSize: 18, fontWeight: FontWeight.bold),
-                          ),
-                          Padding(
-                            padding:
-                                const EdgeInsets.only(top: 12.0, bottom: 16),
-                            child: Text(t.backupDescription),
-                          ),
-                          Row(
-                            children: [
-                              ElevatedButton.icon(
-                                onPressed: _createBackup,
-                                icon: const Icon(Icons.backup,
-                                    color: Colors.black),
-                                label: Text(t.createBackup,
-                                    style:
-                                        const TextStyle(color: Colors.black)),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  /// Restore Section
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            t.restoreData,
-                            style: const TextStyle(
-                                fontSize: 18, fontWeight: FontWeight.bold),
-                          ),
-                          Padding(
-                            padding:
-                                const EdgeInsets.only(top: 12.0, bottom: 16),
-                            child: Text(t.restoreDescription),
-                          ),
-                          Row(
-                            children: [
-                              BarButton(
-                                title: t.replaceAllData,
-                                icon: const Icon(Icons.restore_sharp),
-                                backgroundColor: AppColors.primaryButton,
-                                onPressed: () =>
-                                    _restoreBackup(clearExisting: true),
-                              ),
-                              const SizedBox(width: 12),
-                              OutlinedButton.icon(
-                                  onPressed: () =>
-                                      _restoreBackup(clearExisting: false),
-                                  icon: const Icon(Icons.merge_type,
-                                      color: Colors.black87),
-                                  label: Text(t.mergeData,
-                                      style: const TextStyle(
-                                          color: Colors.black87))),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
+          Column(
+            children: [
+              PageHeader(
+                title: t.setting,
+                actions: [
+                  OutlinedButton.icon(
+                    onPressed: () => showCustomDialog(context,
+                        width: 380, child: const InfoCard()),
+                    icon: const Icon(Icons.info_outline, size: 18),
+                    label: Text(t.about),
                   ),
                 ],
               ),
-            ),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(kPagePadding),
+                  child: Align(
+                    alignment: Alignment.topLeft,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 760),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: 16,
+                        children: [
+                          _languageCard(t),
+                          _card(
+                            icon: Icons.backup_outlined,
+                            title: t.createBackup,
+                            description: t.backupDescription,
+                            actions: [
+                              FilledButton(
+                                onPressed: _createBackup,
+                                child: Text(t.createBackup),
+                              ),
+                            ],
+                          ),
+                          _card(
+                            icon: Icons.settings_backup_restore,
+                            title: t.restoreData,
+                            description: t.restoreDescription,
+                            actions: [
+                              OutlinedButton(
+                                onPressed: () =>
+                                    _restoreBackup(clearExisting: false),
+                                child: Text(t.mergeData),
+                              ),
+                              OutlinedButton(
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: AppColors.danger,
+                                ),
+                                onPressed: () =>
+                                    _restoreBackup(clearExisting: true),
+                                child: Text(t.replaceAllData),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-          if (_isLoading)
-            Center(
-                child: LoadingAnimationWidget.staggeredDotsWave(
-                    color: AppColors.primaryButton, size: 100)),
-          if (_showProgress)
-            Center(
-              child: GlassBox(title: _progress),
-            ),
+          if (_isLoading) LoadingOverlay(message: _progress),
         ],
       ),
     );
   }
 
-  Widget _info(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 20.0),
-      child: GestureDetector(
-        child: Image.asset('assets/info.png', width: 32, height: 32),
-        onTap: () {
-          showCustomDialog(context,
-              width: 400, height: 400, child: const InfoCard());
-        },
+  Widget _languageCard(AppLocalizations t) {
+    return _card(
+      icon: Icons.language,
+      title: t.language,
+      actions: [
+        SegmentedButton<String>(
+          showSelectedIcon: false,
+          segments: [
+            ButtonSegment(value: 'en', label: Text(t.english)),
+            ButtonSegment(value: 'my', label: Text(t.burmese)),
+          ],
+          selected: {ref.watch(localeProvider).languageCode},
+          onSelectionChanged: (selection) => ref
+              .read(localeProvider.notifier)
+              .setLocale(Locale(selection.first)),
+        ),
+      ],
+    );
+  }
+
+  Widget _card({
+    required IconData icon,
+    required String title,
+    String? description,
+    required List<Widget> actions,
+  }) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 14,
+          children: [
+            Icon(icon, size: 22, color: AppColors.primary),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: kSectionTextStyle),
+                  if (description != null) ...[
+                    const SizedBox(height: 4),
+                    Text(description, style: titleTextStyle),
+                  ],
+                  const SizedBox(height: 14),
+                  Wrap(spacing: 10, runSpacing: 10, children: actions),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

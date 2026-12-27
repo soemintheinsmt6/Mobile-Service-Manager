@@ -1,6 +1,5 @@
-import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mobile_service_manager/core/constants/constants.dart';
-import 'package:signed_spacing_flex/signed_spacing_flex.dart';
 
 class CustomCheckBox extends StatelessWidget {
   const CustomCheckBox(
@@ -11,21 +10,27 @@ class CustomCheckBox extends StatelessWidget {
 
   final String name;
   final bool value;
-  final Function(bool) onChanged;
+  final ValueChanged<bool> onChanged;
 
   @override
   Widget build(BuildContext context) {
-    return SignedSpacingRow(
-      spacing: -8,
-      children: [
-        CupertinoCheckbox(
-          value: value,
-          onChanged: (bool? value) {
-            onChanged(value ?? false);
-          },
+    return InkWell(
+      borderRadius: BorderRadius.circular(kRadius),
+      onTap: () => onChanged(!value),
+      child: Padding(
+        padding: const EdgeInsets.only(right: 10),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Checkbox(
+              value: value,
+              visualDensity: VisualDensity.compact,
+              onChanged: (value) => onChanged(value ?? false),
+            ),
+            Text(name, style: kDefaultTextStyle),
+          ],
         ),
-        Text(name, style: kDefaultTextStyle)
-      ],
+      ),
     );
   }
 }

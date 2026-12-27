@@ -1,26 +1,32 @@
 import 'package:material_ui/material_ui.dart';
 
 class AppColors {
-  // Navigation Rail
-  static const Color navigationBackground = Color(0xFF2C3E50);
-  static const Color navigationSelectedIcon = Color(0xFF3498DB);
-  static const Color navigationUnselectedIcon = Color(0xFFBDC3C7);
-  static const Color navigationSelectedText = Color(0xFF3498DB);
-  static const Color navigationUnselectedText = Color(0xFFBDC3C7);
+  // Brand
+  static const Color primary = Color(0xFF1D5FD1);
+  static const Color primarySoft = Color(0xFFE8F0FD);
 
-  // Header
-  static const Color headerBackground = Color(0xFFF8F9FA);
-  static const Color headerText = Color(0xFF2C3E50);
+  // Navigation rail
+  static const Color navigationBackground = Color(0xFF14233B);
+  static const Color navigationIndicator = Color(0xFF2B4573);
+  static const Color navigationSelected = Colors.white;
+  static const Color navigationUnselected = Color(0xFFAFBCD0);
 
-  // List Items
-  static const Color listItemBackground = Colors.white;
-  static const Color listItemText = Color(0xFF2C3E50);
-  static const Color listItemBorder = Color(0xFFECF0F1);
+  // Surfaces
+  static const Color background = Color(0xFFF4F6FA);
+  static const Color surface = Colors.white;
+  static const Color surfaceMuted = Color(0xFFF8FAFC);
+  static const Color border = Color(0xFFE1E7EF);
+  static const Color inputBorder = Color(0xFFC5CFDC);
 
-  // Buttons
-  static const Color primaryButton = Color(0xFF3498DB);
-  static const Color secondaryButton = Color(0xFF95A5A6);
-  static const Color dangerButton = Color(0xFFE74C3C);
+  // Text
+  static const Color text = Color(0xFF16233A);
+  static const Color textMuted = Color(0xFF5A6880);
+  static const Color hintColor = Color(0xFF6E7B90);
 
-  static const Color hintColor = Color(0xFFD1D1D6);
+  // Status
+  static const Color success = Color(0xFF1C8A4C);
+  static const Color warning = Color(0xFFD98A00);
+  static const Color danger = Color(0xFFC93636);
+  static const Color info = Color(0xFF3B82F6);
+  static const Color neutral = Color(0xFF7A879B);
 }

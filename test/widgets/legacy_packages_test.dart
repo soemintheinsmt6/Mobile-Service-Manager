@@ -147,7 +147,8 @@ void main() {
     for (final button in ['Cancel', 'Delete']) {
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
-      expect(find.text('Are you sure want to delete?'), findsOneWidget);
+      expect(
+          find.text('Are you sure you want to delete this?'), findsOneWidget);
       await tester.tap(find.text(button));
       await tester.pumpAndSettle();
     }

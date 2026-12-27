@@ -1,9 +1,7 @@
 import 'dart:io';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:mobile_service_manager/l10n/app_localizations.dart';
 import 'package:mobile_service_manager/presentation/providers/locale_provider.dart';
 import 'package:mobile_service_manager/presentation/providers/object_box_provider.dart';
@@ -17,6 +15,8 @@ import 'package:mobile_service_manager/presentation/screens/trash_list_screen.da
 import 'package:mobile_service_manager/presentation/widgets/legacy_packages.dart';
 import 'package:window_size/window_size.dart';
 import 'core/constants/app_colors.dart';
+import 'core/constants/constants.dart';
+import 'core/theme/app_theme.dart';
 import 'data/database/object_box.dart';
 import 'firebase_options.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
@@ -81,16 +81,7 @@ class MyApp extends ConsumerWidget {
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      theme: ThemeData(
-          visualDensity: VisualDensity.adaptivePlatformDensity,
-          useMaterial3: true,
-          colorSchemeSeed: Colors.white,
-          textTheme:
-              GoogleFonts.montserratTextTheme(Theme.of(context).textTheme),
-          inputDecorationTheme: const InputDecorationTheme(
-            labelStyle: TextStyle(color: Colors.black),
-            hintStyle: TextStyle(color: AppColors.hintColor),
-          )),
+      theme: buildAppTheme(),
       home: const MainScreen(),
     );
   }
@@ -138,35 +129,37 @@ class _MainScreenState extends ConsumerState<MainScreen> {
     ];
 
     return Scaffold(
-      backgroundColor: Colors.white,
       body: Row(
         children: [
           NavigationRail(
             selectedIndex: _selectedIndex,
             onDestinationSelected: _onItemTapped,
             labelType: NavigationRailLabelType.all,
+            scrollable: true,
+            minWidth: 92,
             backgroundColor: AppColors.navigationBackground,
-            selectedLabelTextStyle: GoogleFonts.montserrat(
-              color: Colors.white,
+            indicatorColor: AppColors.navigationIndicator,
+            selectedLabelTextStyle: kDefaultTextStyle.copyWith(
+              color: AppColors.navigationSelected,
               fontWeight: FontWeight.w500,
             ),
-            unselectedLabelTextStyle: GoogleFonts.montserrat(
-              color: AppColors.navigationUnselectedText,
+            unselectedLabelTextStyle: kDefaultTextStyle.copyWith(
+              color: AppColors.navigationUnselected,
             ),
             destinations: [
               _navigationItem(
-                  icon: CupertinoIcons.square_list, text: navLabels[0]),
+                  icon: Icons.assignment_outlined, text: navLabels[0]),
               _navigationItem(
                   icon: Icons.phone_android_rounded, text: navLabels[1]),
-              _navigationItem(icon: Icons.engineering, text: navLabels[2]),
+              _navigationItem(
+                  icon: Icons.engineering_outlined, text: navLabels[2]),
               _navigationItem(
                   icon: Icons.error_outline_rounded, text: navLabels[3]),
+              _navigationItem(icon: Icons.delete_outline, text: navLabels[4]),
               _navigationItem(
-                  icon: CupertinoIcons.archivebox, text: navLabels[4]),
+                  icon: Icons.bar_chart_rounded, text: navLabels[5]),
               _navigationItem(
-                  icon: CupertinoIcons.money_dollar_circle, text: navLabels[5]),
-              _navigationItem(
-                  icon: CupertinoIcons.settings, text: navLabels[6]),
+                  icon: Icons.settings_outlined, text: navLabels[6]),
             ],
           ),
 
@@ -182,8 +175,8 @@ class _MainScreenState extends ConsumerState<MainScreen> {
   NavigationRailDestination _navigationItem(
       {required IconData icon, required String text}) {
     return NavigationRailDestination(
-      icon: Icon(icon, color: AppColors.navigationUnselectedIcon),
-      selectedIcon: Icon(icon, color: AppColors.navigationSelectedIcon),
+      icon: Icon(icon, color: AppColors.navigationUnselected),
+      selectedIcon: Icon(icon, color: AppColors.navigationSelected),
       label: Text(text),
     );
   }

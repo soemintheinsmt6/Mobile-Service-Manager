@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile_service_manager/core/constants/app_colors.dart';
 import 'package:mobile_service_manager/core/utils/utils.dart';
 
 void main() {
@@ -7,42 +7,42 @@ void main() {
     group('setColor function', () {
       test('should return correct color for in_progress status', () {
         final color = setColor('in_progress');
-        expect(color, equals(Colors.grey.shade200));
+        expect(color, equals(AppColors.warning));
       });
 
       test('should return correct color for In Progress status', () {
         final color = setColor('In Progress');
-        expect(color, equals(Colors.grey.shade200));
+        expect(color, equals(AppColors.warning));
       });
 
       test('should return correct color for in_store status', () {
         final color = setColor('in_store');
-        expect(color, equals(Colors.grey.shade200));
+        expect(color, equals(AppColors.info));
       });
 
       test('should return correct color for In Store status', () {
         final color = setColor('In Store');
-        expect(color, equals(Colors.grey.shade200));
+        expect(color, equals(AppColors.info));
       });
 
       test('should return correct color for return status', () {
         final color = setColor('return');
-        expect(color, equals(Colors.red.shade300));
+        expect(color, equals(AppColors.danger));
       });
 
       test('should return correct color for done status', () {
         final color = setColor('done');
-        expect(color, equals(Colors.lightGreen.shade300));
+        expect(color, equals(AppColors.success));
       });
 
       test('should return correct color for delivered status', () {
         final color = setColor('delivered');
-        expect(color, equals(Colors.lightGreen.shade300));
+        expect(color, equals(AppColors.success));
       });
 
       test('should return default color for unknown status', () {
         final color = setColor('unknown_status');
-        expect(color, equals(Colors.grey.shade500));
+        expect(color, equals(AppColors.neutral));
       });
     });
 

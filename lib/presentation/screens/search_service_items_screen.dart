@@ -6,8 +6,6 @@ import 'package:mobile_service_manager/data/models/technician.dart';
 import 'package:mobile_service_manager/presentation/providers/technician_provider.dart';
 import 'package:mobile_service_manager/core/utils/extension.dart';
 import 'package:mobile_service_manager/core/utils/utils.dart';
-import 'package:mobile_service_manager/presentation/widgets/buttons/bar_button.dart';
-import '../../core/constants/constants.dart';
 import '../../data/models/brand.dart';
 import '../../data/models/fault.dart';
 import '../providers/brand_provider.dart';
@@ -17,9 +15,13 @@ import '../../core/utils/alert.dart';
 import '../../core/utils/date_time_picker.dart';
 import '../widgets/text_fields/custom_date_picker_text_field.dart';
 import '../widgets/text_fields/custom_drop_down_text_field.dart';
-import '../widgets/buttons/dismiss_button.dart';
 import '../widgets/text_fields/custom_text_form_field.dart';
+import '../widgets/text_fields/labeled_field.dart';
+import '../widgets/titled_panel.dart';
 
+enum _DateFilter { none, specific, range }
+
+/// The search dialog. Pops a summary of the filters after searching.
 class SearchServiceItemsScreen extends ConsumerStatefulWidget {
   const SearchServiceItemsScreen({
     super.key,
@@ -27,31 +29,25 @@ class SearchServiceItemsScreen extends ConsumerStatefulWidget {
 
   @override
   ConsumerState<SearchServiceItemsScreen> createState() =>
-      _EditServiceItemState();
+      _SearchServiceItemsState();
 }
 
-class _EditServiceItemState extends ConsumerState<SearchServiceItemsScreen> {
+class _SearchServiceItemsState extends ConsumerState<SearchServiceItemsScreen> {
   final TextEditingController _invoiceController = TextEditingController();
   final TextEditingController _customerNameController = TextEditingController();
   final TextEditingController _phoneNumberController = TextEditingController();
 
-  late SingleValueDropDownController _brandController;
-  late SingleValueDropDownController _faultController;
-  late SingleValueDropDownController _technicianController;
-  late SingleValueDropDownController _serviceStatusController;
-  late SingleValueDropDownController _deliveryStatusController;
+  final _brandController = SingleValueDropDownController();
+  final _faultController = SingleValueDropDownController();
+  final _technicianController = SingleValueDropDownController();
+  final _serviceStatusController = SingleValueDropDownController();
+  final _deliveryStatusController = SingleValueDropDownController();
 
   final TextEditingController _specificDateController = TextEditingController();
   final TextEditingController _fromDateController = TextEditingController();
   final TextEditingController _toDateController = TextEditingController();
 
-  final List<String> _dateTypes = [
-    'No Date Selected',
-    'Specific Date',
-    'From Date To Date'
-  ];
-
-  String _selectedDateType = 'No Date Selected';
+  _DateFilter _dateFilter = _DateFilter.none;
 
   Brand? _selectedBrand;
   Fault? _selectedFault;
@@ -62,17 +58,6 @@ class _EditServiceItemState extends ConsumerState<SearchServiceItemsScreen> {
   DateTime? _toDateTime;
   String? _deviceStatus;
   String? _deliveryStatus;
-
-  @override
-  void initState() {
-    super.initState();
-
-    _brandController = SingleValueDropDownController();
-    _faultController = SingleValueDropDownController();
-    _technicianController = SingleValueDropDownController();
-    _serviceStatusController = SingleValueDropDownController();
-    _deliveryStatusController = SingleValueDropDownController();
-  }
 
   @override
   void dispose() {
@@ -92,21 +77,22 @@ class _EditServiceItemState extends ConsumerState<SearchServiceItemsScreen> {
 
   Future<void> _createDateTimePicker(Date date) async {
     final dateTime = await showDateTimePicker(context);
+    if (dateTime == null || !mounted) return;
+
+    final text = dateTime.toString().formattedDate;
 
     switch (date) {
       case Date.specific:
         _specificDateTime = dateTime;
-        _specificDateController.text =
-            _specificDateTime?.toString().formattedDate ?? '';
+        _specificDateController.text = text;
 
       case Date.from:
         _fromDateTime = dateTime;
-        _fromDateController.text =
-            _fromDateTime?.toString().formattedDate ?? '';
+        _fromDateController.text = text;
 
       case Date.to:
         _toDateTime = dateTime;
-        _toDateController.text = _toDateTime?.toString().formattedDate ?? '';
+        _toDateController.text = text;
     }
   }
 
@@ -119,22 +105,17 @@ class _EditServiceItemState extends ConsumerState<SearchServiceItemsScreen> {
       return false;
     }
 
-    if (_selectedDateType == _dateTypes[1] && _specificDateTime == null) {
+    if (_dateFilter == _DateFilter.specific && _specificDateTime == null) {
       showErrorMessage(context, t.pleaseAddSpecificDate);
       return false;
     }
 
-    if (_selectedDateType == _dateTypes[1] && _specificDateTime == null) {
-      showErrorMessage(context, t.pleaseAddSpecificDate);
-      return false;
-    }
-
-    if (_selectedDateType == _dateTypes[2] && _fromDateTime == null) {
+    if (_dateFilter == _DateFilter.range && _fromDateTime == null) {
       showErrorMessage(context, t.fromDateRequired);
       return false;
     }
 
-    if (_selectedDateType == _dateTypes[2] && _toDateTime == null) {
+    if (_dateFilter == _DateFilter.range && _toDateTime == null) {
       showErrorMessage(context, t.toDateRequired);
       return false;
     }
@@ -144,24 +125,22 @@ class _EditServiceItemState extends ConsumerState<SearchServiceItemsScreen> {
   void _searchServiceItems() {
     if (!_validateInput()) return;
 
-    // Get the service items notifier
-    final serviceItemsNotifier = ref.read(serviceItemsProvider.notifier);
+    final isSpecific = _dateFilter == _DateFilter.specific;
+    final isRange = _dateFilter == _DateFilter.range;
 
-    // Perform the search
-    serviceItemsNotifier.searchServiceItems(
-      invoiceId: _invoiceController.text.trim(),
-      customerName: _customerNameController.text.trim(),
-      phoneNumber: _phoneNumberController.text,
-      brand: _selectedBrand,
-      fault: _selectedFault,
-      technician: _selectedTechnician,
-      deviceStatus: _deviceStatus,
-      deliveryStatus: _deliveryStatus,
-      specificDate:
-          _selectedDateType == _dateTypes[1] ? _specificDateTime : null,
-      fromDate: _selectedDateType == _dateTypes[2] ? _fromDateTime : null,
-      toDate: _selectedDateType == _dateTypes[2] ? _toDateTime : null,
-    );
+    ref.read(serviceItemsProvider.notifier).searchServiceItems(
+          invoiceId: _invoiceController.text.trim(),
+          customerName: _customerNameController.text.trim(),
+          phoneNumber: _phoneNumberController.text,
+          brand: _selectedBrand,
+          fault: _selectedFault,
+          technician: _selectedTechnician,
+          deviceStatus: _deviceStatus,
+          deliveryStatus: _deliveryStatus,
+          specificDate: isSpecific ? _specificDateTime : null,
+          fromDate: isRange ? _fromDateTime : null,
+          toDate: isRange ? _toDateTime : null,
+        );
 
     // Close the search dialog
     Navigator.of(context).pop(_generateSearchString());
@@ -198,16 +177,14 @@ class _EditServiceItemState extends ConsumerState<SearchServiceItemsScreen> {
       parts.add(translate(_deliveryStatus!));
     }
 
-    if (_selectedDateType == _dateTypes[1] && _specificDateTime != null) {
+    if (_dateFilter == _DateFilter.specific) {
       parts.add(_specificDateTime!.toString().formattedDate);
     }
 
-    if (_selectedDateType == _dateTypes[2]) {
-      if (_fromDateTime != null && _toDateTime != null) {
-        final from = _fromDateTime!.toString().formattedDate;
-        final to = _toDateTime!.toString().formattedDate;
-        parts.add('$from - $to');
-      }
+    if (_dateFilter == _DateFilter.range) {
+      final from = _fromDateTime!.toString().formattedDate;
+      final to = _toDateTime!.toString().formattedDate;
+      parts.add('$from - $to');
     }
 
     return parts.join('/');
@@ -215,213 +192,136 @@ class _EditServiceItemState extends ConsumerState<SearchServiceItemsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final brands = ref.watch(brandsProvider);
-    final faults = ref.watch(faultsProvider);
-    final technicians = ref.watch(techniciansProvider);
     final t = AppLocalizations.of(context)!;
 
-    return Card(
-      child: Stack(
-        children: [
-          const DismissButton(),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 45.0),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                CustomTextFormField(
-                    title: t.invoiceId, controller: _invoiceController),
-                CustomTextFormField(
-                  title: t.customerName,
-                  controller: _customerNameController,
-                ),
-                CustomTextFormField(
-                  title: t.phoneNumber,
-                  controller: _phoneNumberController,
-                ),
-                CustomDropDownTextField(
-                  title: t.brand,
-                  clearOption: true,
-                  controller: _brandController,
-                  dropDownList: brands.map((brand) {
-                    return DropDownValueModel(value: brand, name: brand.name);
-                  }).toList(),
-                  onChanged: (item) {
-                    if (item is DropDownValueModel) {
-                      _selectedBrand = item.value;
-                    } else {
-                      _selectedBrand = null;
-                    }
-                  },
-                ),
-                CustomDropDownTextField(
-                  title: t.error,
-                  clearOption: true,
-                  controller: _faultController,
-                  dropDownList: faults.map((fault) {
-                    return DropDownValueModel(value: fault, name: fault.name);
-                  }).toList(),
-                  onChanged: (item) {
-                    if (item is DropDownValueModel) {
-                      _selectedFault = item.value;
-                    } else {
-                      _selectedFault = null;
-                    }
-                  },
-                ),
-                CustomDropDownTextField(
-                  title: t.technician,
-                  clearOption: true,
-                  controller: _technicianController,
-                  dropDownList: technicians.map((technician) {
-                    return DropDownValueModel(
-                        value: technician, name: technician.name);
-                  }).toList(),
-                  onChanged: (item) {
-                    if (item is DropDownValueModel) {
-                      _selectedTechnician = item.value;
-                    } else {
-                      _selectedTechnician = null;
-                    }
-                  },
-                ),
-                _changeDeviceStatusTile(),
-                CustomDropDownTextField(
-                  title: t.dateType,
-                  initialValue: _selectedDateType,
-                  enableSearch: false,
-                  dropDownList: _dateTypes.map((type) {
-                    return DropDownValueModel(value: type, name: type);
-                  }).toList(),
-                  onChanged: (item) {
-                    setState(() {
-                      _selectedDateType = item.value;
-                    });
-                  },
-                ),
-                _datePickerTextFields(),
-                Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.only(top: 10),
-                    child: BarButton(
-                        title: t.search, onPressed: _searchServiceItems)),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _datePickerTextFields() {
-    final t = AppLocalizations.of(context)!;
-    return Column(
-      children: [
-        if (_selectedDateType == _dateTypes[1])
-          CustomDatePickerTextField(
-            title: t.specificDate,
-            showTitle: false,
-            controller: _specificDateController,
-            onTap: () async {
-              await _createDateTimePicker(Date.specific);
-            },
-          ),
-        if (_selectedDateType == _dateTypes[2]) _fromDateToDate()
-      ],
-    );
-  }
-
-  Widget _fromDateToDate() {
-    final t = AppLocalizations.of(context)!;
-    return Row(
-      children: [
-        Expanded(
-          child: CustomDatePickerTextField(
-            title: t.fromDate,
-            showTitle: false,
-            controller: _fromDateController,
-            onTap: () async {
-              await _createDateTimePicker(Date.from);
-            },
-          ),
-        ),
-        const SizedBox(width: 6),
-        Expanded(
-          child: CustomDatePickerTextField(
-            title: t.toDate,
-            showTitle: false,
-            controller: _toDateController,
-            onTap: () async {
-              await _createDateTimePicker(Date.to);
-            },
-          ),
-        )
-      ],
-    );
-  }
-
-  Widget _changeDeviceStatusTile() {
-    final t = AppLocalizations.of(context)!;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10.0),
+    return TitledPanel(
+      title: t.search,
+      footer:
+          FilledButton(onPressed: _searchServiceItems, child: Text(t.search)),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(left: 4, bottom: 4),
-            child: Text(t.status, style: titleTextStyle),
+          FieldPair(
+            CustomTextFormField(
+                title: t.invoiceId,
+                controller: _invoiceController,
+                onFieldSubmitted: (_) => _searchServiceItems()),
+            CustomTextFormField(
+                title: t.customerName,
+                controller: _customerNameController,
+                onFieldSubmitted: (_) => _searchServiceItems()),
           ),
-          SizedBox(
-            width: double.infinity,
-            child: Row(
-              children: [
-                Expanded(
-                  child: CustomDropDownTextField(
-                    title: t.serviceStatus,
-                    padding: EdgeInsets.zero,
-                    showTitle: false,
-                    enableSearch: false,
-                    clearOption: true,
-                    controller: _serviceStatusController,
-                    dropDownList: serviceStatus
-                        .map((e) => DropDownValueModel(name: e, value: e))
-                        .toList(),
-                    onChanged: (item) {
-                      if (item is DropDownValueModel) {
-                        _deviceStatus = store(item.value);
-                      } else {
-                        _deviceStatus = null;
-                      }
-                    },
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: CustomDropDownTextField(
-                    title: t.deliveryStatus,
-                    padding: EdgeInsets.zero,
-                    showTitle: false,
-                    enableSearch: false,
-                    clearOption: true,
-                    controller: _deliveryStatusController,
-                    dropDownList: deliveryStatus
-                        .map((e) => DropDownValueModel(name: e, value: e))
-                        .toList(),
-                    onChanged: (item) {
-                      if (item is DropDownValueModel) {
-                        _deliveryStatus = store(item.value);
-                      } else {
-                        _deliveryStatus = null;
-                      }
-                    },
-                  ),
-                ),
+          FieldPair(
+            CustomTextFormField(
+                title: t.phoneNumber,
+                controller: _phoneNumberController,
+                onFieldSubmitted: (_) => _searchServiceItems()),
+            _dropDown(
+              title: t.brand,
+              controller: _brandController,
+              options: [
+                for (final brand in ref.watch(brandsProvider))
+                  DropDownValueModel(value: brand, name: brand.name),
               ],
+              onChanged: (value) => _selectedBrand = value,
             ),
           ),
+          FieldPair(
+            _dropDown(
+              title: t.error,
+              controller: _faultController,
+              options: [
+                for (final fault in ref.watch(faultsProvider))
+                  DropDownValueModel(value: fault, name: fault.name),
+              ],
+              onChanged: (value) => _selectedFault = value,
+            ),
+            _dropDown(
+              title: t.technician,
+              controller: _technicianController,
+              options: [
+                for (final technician in ref.watch(techniciansProvider))
+                  DropDownValueModel(value: technician, name: technician.name),
+              ],
+              onChanged: (value) => _selectedTechnician = value,
+            ),
+          ),
+          FieldPair(
+            _statusDropDown(t, t.serviceStatus, serviceStatus,
+                controller: _serviceStatusController,
+                onChanged: (status) => _deviceStatus = status),
+            _statusDropDown(t, t.deliveryStatus, deliveryStatus,
+                controller: _deliveryStatusController,
+                onChanged: (status) => _deliveryStatus = status),
+          ),
+          CustomDropDownTextField(
+            title: t.dateType,
+            initialValue: t.noDateSelected,
+            enableSearch: false,
+            dropDownList: [
+              DropDownValueModel(
+                  value: _DateFilter.none, name: t.noDateSelected),
+              DropDownValueModel(
+                  value: _DateFilter.specific, name: t.specificDate),
+              DropDownValueModel(
+                  value: _DateFilter.range, name: t.fromDateToDate),
+            ],
+            onChanged: (item) => setState(() => _dateFilter = item.value),
+          ),
+          if (_dateFilter == _DateFilter.specific)
+            CustomDatePickerTextField(
+              title: t.specificDate,
+              controller: _specificDateController,
+              onTap: () => _createDateTimePicker(Date.specific),
+            ),
+          if (_dateFilter == _DateFilter.range)
+            FieldPair(
+              CustomDatePickerTextField(
+                title: t.fromDate,
+                controller: _fromDateController,
+                onTap: () => _createDateTimePicker(Date.from),
+              ),
+              CustomDatePickerTextField(
+                title: t.toDate,
+                controller: _toDateController,
+                onTap: () => _createDateTimePicker(Date.to),
+              ),
+            ),
         ],
       ),
+    );
+  }
+
+  Widget _dropDown({
+    required String title,
+    required SingleValueDropDownController controller,
+    required List<DropDownValueModel> options,
+    required ValueChanged<dynamic> onChanged,
+    bool enableSearch = true,
+  }) {
+    return CustomDropDownTextField(
+      title: title,
+      clearOption: true,
+      enableSearch: enableSearch,
+      controller: controller,
+      dropDownList: options,
+      onChanged: (item) =>
+          onChanged(item is DropDownValueModel ? item.value : null),
+    );
+  }
+
+  Widget _statusDropDown(
+      AppLocalizations t, String title, List<String> statuses,
+      {required SingleValueDropDownController controller,
+      required ValueChanged<String?> onChanged}) {
+    return _dropDown(
+      title: title,
+      controller: controller,
+      enableSearch: false,
+      options: [
+        for (final status in statuses)
+          DropDownValueModel(name: localizedStatus(t, status), value: status),
+      ],
+      onChanged: (value) => onChanged(value == null ? null : store(value)),
     );
   }
 }

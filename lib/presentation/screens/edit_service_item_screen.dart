@@ -1,5 +1,4 @@
 import 'package:dropdown_textfield/dropdown_textfield.dart';
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile_service_manager/core/utils/extension.dart';
@@ -21,15 +20,13 @@ import '../providers/fault_provider.dart';
 import '../providers/service_item_provider.dart';
 import '../providers/technician_provider.dart';
 
-import '../widgets/buttons/bar_button.dart';
 import '../widgets/custom_check_box.dart';
 import '../widgets/text_fields/custom_date_picker_text_field.dart';
 import '../widgets/text_fields/custom_drop_down_text_field.dart';
 import '../widgets/text_fields/custom_multi_select_drop_down_text_field.dart';
-import '../widgets/buttons/dismiss_button.dart';
 import '../widgets/text_fields/custom_text_form_field.dart';
-
-const _spacing = EdgeInsets.symmetric(vertical: 5);
+import '../widgets/text_fields/labeled_field.dart';
+import '../widgets/titled_panel.dart';
 
 class EditServiceItemScreen extends ConsumerStatefulWidget {
   final ServiceItem serviceItem;
@@ -52,8 +49,11 @@ class _EditServiceItemState extends ConsumerState<EditServiceItemScreen> {
 
   late SingleValueDropDownController _brandController;
   late SingleValueDropDownController _technicianController;
-  late SingleValueDropDownController _deviceStatusController;
-  late SingleValueDropDownController _deliveryStatusController;
+
+  // Created on first build, when the app's language is known.
+  late final _deviceStatusController = _statusController(_deviceStatus);
+  late final _deliveryStatusController = _statusController(_deliveryStatus);
+
   final MultiSelectController<Fault> _faultsController =
       MultiSelectController();
   final TextEditingController _issueDateController = TextEditingController();
@@ -129,13 +129,13 @@ class _EditServiceItemState extends ConsumerState<EditServiceItemScreen> {
 
     _deviceStatus = item.status;
     _deliveryStatus = item.location;
-    final deviceStatus = translate(_deviceStatus);
-    final deliveryStatus = translate(_deliveryStatus);
-    _deviceStatusController = SingleValueDropDownController(
-        data: DropDownValueModel(name: deviceStatus, value: deviceStatus));
-    _deliveryStatusController = SingleValueDropDownController(
-        data: DropDownValueModel(name: deliveryStatus, value: deliveryStatus));
   }
+
+  SingleValueDropDownController _statusController(String status) =>
+      SingleValueDropDownController(
+          data: DropDownValueModel(
+              name: localizedStatus(AppLocalizations.of(context)!, status),
+              value: translate(status)));
 
   void _calculateProfit() {
     try {
@@ -271,7 +271,9 @@ class _EditServiceItemState extends ConsumerState<EditServiceItemScreen> {
     Navigator.pop(context);
   }
 
-  void _deleteServiceItem() {
+  Future<void> _deleteServiceItem() async {
+    if (await showDeleteAlert(context) != true || !mounted) return;
+
     ref
         .read(serviceItemsProvider.notifier)
         .moveToTrash(widget.serviceItem.id, ref);
@@ -280,343 +282,223 @@ class _EditServiceItemState extends ConsumerState<EditServiceItemScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final brands = ref.watch(brandsProvider);
-    final technicians = ref.watch(techniciansProvider);
-    final faults = ref.watch(faultsProvider);
     final t = AppLocalizations.of(context)!;
 
-    return Card(
-      child: Stack(
+    return TitledPanel(
+      title: '${t.editService} #${widget.serviceItem.invoiceId}',
+      footer: _footer(t),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const DismissButton(),
-          Padding(
-            padding: const EdgeInsets.only(right: 35.0),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                  _title(t.invoiceId),
-                  _fixedTile(CustomTextFormField(
-                    title: t.invoiceId,
-                    padding: _spacing,
-                    showTitle: false,
-                    focusNode: _invoiceFocus,
-                    controller: _invoiceController,
-                    onFieldSubmitted: (_) {
-                      _changeFocus(_customerNameFocus);
-                    },
-                  ))
-                ]),
-                Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                  _title(t.customerName),
-                  _fixedTile(CustomTextFormField(
-                    title: t.customerName,
-                    padding: _spacing,
-                    showTitle: false,
-                    focusNode: _customerNameFocus,
-                    controller: _customerNameController,
-                    onFieldSubmitted: (_) {
-                      _changeFocus(_phoneNumberFocus);
-                    },
-                  ))
-                ]),
-                Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                  _title(t.phoneNumber),
-                  _fixedTile(CustomTextFormField(
-                    title: t.phoneNumber,
-                    padding: _spacing,
-                    showTitle: false,
-                    focusNode: _phoneNumberFocus,
-                    controller: _phoneNumberController,
-                    onFieldSubmitted: (_) {
-                      _changeFocus(_modelFocus);
-                    },
-                  ))
-                ]),
-                Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                  _title(t.brand),
-                  _fixedTile(CustomDropDownTextField(
-                    title: t.brand,
-                    padding: _spacing,
-                    showTitle: false,
-                    controller: _brandController,
-                    dropDownList: brands.map((brand) {
-                      return DropDownValueModel(value: brand, name: brand.name);
-                    }).toList(),
-                    onChanged: (item) {
-                      if (item is DropDownValueModel) {
-                        _selectedBrand = item.value;
-                      } else {
-                        _selectedBrand = null;
-                      }
-                    },
-                  ))
-                ]),
-                Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                  _title(t.model),
-                  _fixedTile(CustomTextFormField(
-                    title: t.model,
-                    padding: _spacing,
-                    showTitle: false,
-                    focusNode: _modelFocus,
-                    controller: _modelController,
-                    onFieldSubmitted: (_) {
-                      _changeFocus(_imeiFocus);
-                    },
-                  ))
-                ]),
-                Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                  _title(t.imei),
-                  _fixedTile(CustomTextFormField(
-                    title: t.imei,
-                    padding: _spacing,
-                    showTitle: false,
-                    focusNode: _imeiFocus,
-                    controller: _imeiController,
-                    onFieldSubmitted: (_) {
-                      _changeFocus(_priceFocus);
-                    },
-                  ))
-                ]),
-                Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                  _title(t.error),
-                  _fixedTile(CustomMultiSelectDropDownTextField(
-                    title: t.error,
-                    padding: _spacing,
-                    showTitle: false,
-                    items: faults
-                        .map((e) => DropdownItem(
-                            label: e.name,
-                            value: e,
-                            selected: _selectedFaultIds.contains(e.id)))
-                        .toList(),
-                    controller: _faultsController,
-                    onChanged: (items) {
-                      _selectedFaults = items;
-                    },
-                  ))
-                ]),
-                Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                  _title(t.price),
-                  _fixedTile(CustomTextFormField(
-                    title: t.price,
-                    padding: _spacing,
-                    showTitle: false,
-                    focusNode: _priceFocus,
-                    controller: _priceController,
-                    onFieldSubmitted: (_) {
-                      _changeFocus(_expenseFocus);
-                    },
-                  ))
-                ]),
-                Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                  _title(t.expense),
-                  _fixedTile(CustomTextFormField(
-                    title: t.expense,
-                    padding: _spacing,
-                    showTitle: false,
-                    focusNode: _expenseFocus,
-                    controller: _expenseController,
-                    onFieldSubmitted: (_) {
-                      _changeFocus(_remarkFocus);
-                    },
-                  ))
-                ]),
-                Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                  _title(t.technician),
-                  _fixedTile(CustomDropDownTextField(
-                    title: t.technician,
-                    padding: _spacing,
-                    showTitle: false,
-                    controller: _technicianController,
-                    dropDownList: technicians.map((technician) {
-                      return DropDownValueModel(
-                          value: technician, name: technician.name);
-                    }).toList(),
-                    onChanged: (item) {
-                      if (item is DropDownValueModel) {
-                        _selectedTechnician = item.value;
-                      } else {
-                        _selectedTechnician = null;
-                      }
-                    },
-                  ))
-                ]),
-                Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                  _title(t.remark),
-                  _fixedTile(CustomTextFormField(
-                    title: t.remark,
-                    padding: _spacing,
-                    showTitle: false,
-                    maxLines: null,
-                    keyboardType: TextInputType.multiline,
-                    focusNode: _remarkFocus,
-                    controller: _remarkController,
-                  ))
-                ]),
-                Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                  _title(t.issueDate),
-                  _fixedTile(CustomDatePickerTextField(
-                    title: t.issueDate,
-                    padding: _spacing,
-                    showTitle: false,
-                    controller: _issueDateController,
-                    onTap: () async {
-                      await _createDateTimePicker();
-                    },
-                  ))
-                ]),
-                Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                  _title(t.deliveryDate),
-                  _fixedTile(CustomDatePickerTextField(
-                    title: t.deliveryDate,
-                    padding: _spacing,
-                    showTitle: false,
-                    controller: _deliveryDateController,
-                    onTap: () async {
-                      await _createDateTimePicker(isDelivery: true);
-                    },
-                  ))
-                ]),
-                _changeDeviceStatusTile(),
-                _accessory(),
-                if (_profit != 0)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8.0, right: 16.0),
-                    child: Text('${t.profit}: ${_profit.toMMks()}',
-                        style: kDefaultTextStyle.copyWith(
-                            color: _profit < 0
-                                ? AppColors.dangerButton
-                                : Colors.black)),
-                  ),
-                Container(
-                  padding: const EdgeInsets.only(top: 5),
-                  width: 260,
-                  child: BarButton(
-                    title: t.save,
-                    onPressed: _updateServiceItem,
-                  ),
-                ),
-              ],
-            ),
-          ),
+          _section(t.customer),
+          ..._customerFields(t),
+          _section(t.device),
+          ..._deviceFields(t),
+          _section(t.repair),
+          ..._repairFields(t),
         ],
       ),
     );
   }
 
-  Widget _changeDeviceStatusTile() {
-    final t = AppLocalizations.of(context)!;
-    return SizedBox(
-      width: 285,
-      child: Row(
-        children: [
-          Expanded(
-            child: CustomDropDownTextField(
-              title: t.status,
-              padding: _spacing,
-              showTitle: false,
-              enableSearch: false,
-              controller: _deviceStatusController,
-              dropDownList: serviceStatus
-                  .map((e) => DropDownValueModel(name: e, value: e))
-                  .toList(),
-              onChanged: (item) {
-                if (item is DropDownValueModel) {
-                  _deviceStatus = store(item.value);
-                } else {
-                  _deviceStatus = '';
-                }
-              },
-            ),
-          ),
-          const SizedBox(width: 4),
-          Expanded(
-            child: CustomDropDownTextField(
-              title: t.delivery,
-              padding: _spacing,
-              showTitle: false,
-              enableSearch: false,
-              controller: _deliveryStatusController,
-              dropDownList: deliveryStatus
-                  .map((e) => DropDownValueModel(name: e, value: e))
-                  .toList(),
-              onChanged: (item) {
-                if (item is DropDownValueModel) {
-                  _deliveryStatus = store(item.value);
+  Widget _section(String title) => Padding(
+        padding: const EdgeInsets.only(top: 10, bottom: 4),
+        child: Text(title,
+            style: kBodyTextStyle.copyWith(fontWeight: FontWeight.bold)),
+      );
 
-                  if (item.value == deliveryStatus[0]) {
-                    _deliveryDateTime = null;
-                    _deliveryDateController.text = '';
-                  }
-                } else {
-                  _deliveryStatus = '';
-                }
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _accessory() {
-    return _fixedTile(Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  Widget _footer(AppLocalizations t) {
+    return Row(
+      spacing: 16,
       children: [
-        Row(
-          children: [
-            CustomCheckBox(
-              name: 'SIM',
-              value: _simIncluded,
-              onChanged: (value) {
-                setState(() {
-                  _simIncluded = value;
-                });
-              },
-            ),
-            Padding(
-              padding: const EdgeInsets.only(left: 15.0),
-              child: CustomCheckBox(
+        TextButton.icon(
+          style: TextButton.styleFrom(foregroundColor: AppColors.danger),
+          onPressed: _deleteServiceItem,
+          icon: const Icon(Icons.delete_outline, size: 18),
+          label: Text(t.delete),
+        ),
+        Expanded(
+          child: _profit == 0
+              ? const SizedBox()
+              : Text('${t.profit}: ${_profit.toMMks()}',
+                  textAlign: TextAlign.end,
+                  style: kDefaultTextStyle.copyWith(
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                      color: _profit < 0 ? AppColors.danger : null)),
+        ),
+        FilledButton(onPressed: _updateServiceItem, child: Text(t.save)),
+      ],
+    );
+  }
+
+  List<Widget> _customerFields(AppLocalizations t) {
+    return [
+      FieldPair(
+        CustomTextFormField(
+          title: t.invoiceId,
+          focusNode: _invoiceFocus,
+          controller: _invoiceController,
+          onFieldSubmitted: (_) => _changeFocus(_customerNameFocus),
+        ),
+        CustomTextFormField(
+          title: t.customerName,
+          focusNode: _customerNameFocus,
+          controller: _customerNameController,
+          onFieldSubmitted: (_) => _changeFocus(_phoneNumberFocus),
+        ),
+      ),
+      FieldPair(
+        CustomTextFormField(
+          title: t.phoneNumber,
+          focusNode: _phoneNumberFocus,
+          controller: _phoneNumberController,
+          onFieldSubmitted: (_) => _changeFocus(_modelFocus),
+        ),
+        CustomDatePickerTextField(
+          title: t.issueDate,
+          controller: _issueDateController,
+          onTap: _createDateTimePicker,
+        ),
+      ),
+    ];
+  }
+
+  List<Widget> _deviceFields(AppLocalizations t) {
+    return [
+      FieldPair(
+        CustomDropDownTextField(
+          title: t.brand,
+          controller: _brandController,
+          dropDownList: [
+            for (final brand in ref.watch(brandsProvider))
+              DropDownValueModel(value: brand, name: brand.name),
+          ],
+          onChanged: (item) =>
+              _selectedBrand = item is DropDownValueModel ? item.value : null,
+        ),
+        CustomTextFormField(
+          title: t.model,
+          focusNode: _modelFocus,
+          controller: _modelController,
+          onFieldSubmitted: (_) => _changeFocus(_imeiFocus),
+        ),
+      ),
+      FieldPair(
+        CustomTextFormField(
+          title: t.imei,
+          focusNode: _imeiFocus,
+          controller: _imeiController,
+          onFieldSubmitted: (_) => _changeFocus(_priceFocus),
+        ),
+        LabeledField(
+          title: t.accessories,
+          child: Row(
+            children: [
+              CustomCheckBox(
+                name: 'SIM',
+                value: _simIncluded,
+                onChanged: (value) => setState(() => _simIncluded = value),
+              ),
+              CustomCheckBox(
                 name: 'SD',
                 value: _sdIncluded,
-                onChanged: (value) {
-                  setState(() {
-                    _sdIncluded = value;
-                  });
-                },
+                onChanged: (value) => setState(() => _sdIncluded = value),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-        GestureDetector(
-            onTap: () async {
-              final result = await showDeleteAlert(context);
-
-              if (result == true) {
-                _deleteServiceItem();
-              }
-            },
-            child: Padding(
-              padding: const EdgeInsets.only(right: 12.0),
-              child: Icon(CupertinoIcons.trash,
-                  size: 20, color: Colors.grey.shade600),
-            ))
-      ],
-    ));
+      ),
+    ];
   }
 
-  Widget _title(String text) {
-    return Text(text, style: titleTextStyle);
-  }
+  List<Widget> _repairFields(AppLocalizations t) {
+    return [
+      FieldPair(
+        CustomMultiSelectDropDownTextField(
+          title: t.error,
+          items: ref
+              .watch(faultsProvider)
+              .map((e) => DropdownItem(
+                  label: e.name,
+                  value: e,
+                  selected: _selectedFaultIds.contains(e.id)))
+              .toList(),
+          controller: _faultsController,
+          onChanged: (items) => _selectedFaults = items,
+        ),
+        CustomDropDownTextField(
+          title: t.technician,
+          controller: _technicianController,
+          dropDownList: [
+            for (final technician in ref.watch(techniciansProvider))
+              DropDownValueModel(value: technician, name: technician.name),
+          ],
+          onChanged: (item) => _selectedTechnician =
+              item is DropDownValueModel ? item.value : null,
+        ),
+      ),
+      FieldPair(
+        CustomTextFormField(
+          title: t.price,
+          focusNode: _priceFocus,
+          controller: _priceController,
+          onFieldSubmitted: (_) => _changeFocus(_expenseFocus),
+        ),
+        CustomTextFormField(
+          title: t.expense,
+          focusNode: _expenseFocus,
+          controller: _expenseController,
+          onFieldSubmitted: (_) => _changeFocus(_remarkFocus),
+        ),
+      ),
+      FieldPair(
+        CustomDropDownTextField(
+          title: t.status,
+          enableSearch: false,
+          controller: _deviceStatusController,
+          dropDownList: [
+            for (final status in serviceStatus)
+              DropDownValueModel(
+                  name: localizedStatus(t, status), value: status),
+          ],
+          onChanged: (item) => _deviceStatus =
+              item is DropDownValueModel ? store(item.value) : '',
+        ),
+        CustomDropDownTextField(
+          title: t.delivery,
+          enableSearch: false,
+          controller: _deliveryStatusController,
+          dropDownList: [
+            for (final status in deliveryStatus)
+              DropDownValueModel(
+                  name: localizedStatus(t, status), value: status),
+          ],
+          onChanged: (item) {
+            _deliveryStatus =
+                item is DropDownValueModel ? store(item.value) : '';
 
-  Widget _fixedTile(Widget child) {
-    return Container(
-      padding: const EdgeInsets.only(left: 10),
-      alignment: Alignment.centerRight,
-      width: 295,
-      child: child,
-    );
+            if (_deliveryStatus == 'in_store') {
+              _deliveryDateTime = null;
+              _deliveryDateController.text = '';
+            }
+          },
+        ),
+      ),
+      FieldPair(
+        CustomDatePickerTextField(
+          title: t.deliveryDate,
+          controller: _deliveryDateController,
+          onTap: () => _createDateTimePicker(isDelivery: true),
+        ),
+        CustomTextFormField(
+          title: t.remark,
+          maxLines: null,
+          keyboardType: TextInputType.multiline,
+          focusNode: _remarkFocus,
+          controller: _remarkController,
+        ),
+      ),
+    ];
   }
 }

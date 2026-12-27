@@ -1,80 +1,52 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:mobile_service_manager/presentation/widgets/buttons/dismiss_button.dart';
+import 'package:mobile_service_manager/l10n/app_localizations.dart';
+import '../../core/constants/constants.dart';
 import '../../core/utils/utils.dart';
+import 'titled_panel.dart';
 
 class InfoCard extends StatelessWidget {
   const InfoCard({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final infoFont = GoogleFonts.inter(color: Colors.black54);
+    final t = AppLocalizations.of(context)!;
 
-    return Material(
-      type: MaterialType.transparency,
-      child: Stack(
+    return TitledPanel(
+      title: t.about,
+      child: Column(
         children: [
-          Card(
-            elevation: 5,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(15),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                Image.asset('assets/branding.png', width: 120, height: 120),
-                Column(
-                  children: [
-                    Text(
-                      'Mobile Service Manager',
-                      style: infoFont.copyWith(
-                          color: Colors.black,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600),
-                    ),
-                    Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 10.0),
-                        child: Text('Version 1.0.0 (1)', style: infoFont)),
-                    Text(
-                        'Copyright © 2025 com.soeminthein. \n All rights reserved.',
-                        textAlign: TextAlign.center,
-                        style: infoFont),
-                  ],
-                ),
-                Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(top: 20.0, bottom: 10),
-                      child: Text('You can reach me on:',
-                          style: infoFont.copyWith(color: Colors.black)),
-                    ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        GestureDetector(
-                          onTap: () => openUrl(
-                              'https://www.facebook.com/soemin.thein.16696'),
-                          child: Image.asset('assets/facebook.png',
-                              width: 48, height: 48),
-                        ),
-                        const SizedBox(width: 16),
-                        GestureDetector(
-                          onTap: () => openUrl(
-                              'https://www.linkedin.com/in/soemin-thein/'),
-                          child: Image.asset('assets/linkedin.png',
-                              width: 48, height: 48),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 15)
-                  ],
-                )
-              ],
-            ),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: Image.asset('assets/branding.png', width: 96, height: 96),
           ),
-          const DismissButton(spacing: 10),
+          const SizedBox(height: 16),
+          const Text('Mobile Service Manager', style: kSectionTextStyle),
+          const SizedBox(height: 4),
+          Text('Version 1.0.0 (1)', style: titleTextStyle),
+          const SizedBox(height: 12),
+          Text('Copyright © 2025 com.soeminthein.\nAll rights reserved.',
+              textAlign: TextAlign.center, style: titleTextStyle),
+          const SizedBox(height: 24),
+          Text(t.contactMe, style: kDefaultTextStyle),
+          const SizedBox(height: 4),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: 8,
+            children: [
+              _link('Facebook', 'assets/facebook.png',
+                  'https://www.facebook.com/soemin.thein.16696'),
+              _link('LinkedIn', 'assets/linkedin.png',
+                  'https://www.linkedin.com/in/soemin-thein/'),
+            ],
+          ),
         ],
       ),
     );
   }
+
+  Widget _link(String name, String asset, String url) => IconButton(
+        tooltip: name,
+        onPressed: () => openUrl(url),
+        icon: Image.asset(asset, width: 40, height: 40),
+      );
 }

@@ -1,15 +1,62 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:mobile_service_manager/core/constants/app_colors.dart';
 import 'package:mobile_service_manager/core/constants/constants.dart';
-import 'package:mobile_service_manager/data/models/service_item.dart';
-import 'package:mobile_service_manager/l10n/app_localizations.dart';
 import 'package:mobile_service_manager/core/utils/extension.dart';
-import 'package:mobile_service_manager/core/utils/utils.dart';
-import 'package:separated_row/separated_row.dart';
+import 'package:mobile_service_manager/data/models/service_item.dart';
+import 'package:mobile_service_manager/presentation/widgets/status_chip.dart';
 
-const _rowHeight = 35.0;
-final _dividerColor = Colors.grey.shade300;
-const _leftPadding = 8.0;
-const _priceWidth = 80.0;
+/// A column takes a fixed [width], or a [flex] share of what is left.
+typedef _Column = ({double? width, int flex, Alignment alignment});
+
+const _Column _flexible = (width: null, flex: 1, alignment: _left);
+const _left = Alignment.centerLeft;
+const _right = Alignment.centerRight;
+
+const List<_Column> _columns = [
+  (width: 46, flex: 0, alignment: _left), // No.
+  (width: 86, flex: 0, alignment: _left), // Invoice
+  _flexible, // Customer
+  (width: 106, flex: 0, alignment: _left), // Phone
+  _flexible, // Model
+  _flexible, // Error
+  (width: 80, flex: 0, alignment: _right), // Expense
+  (width: 80, flex: 0, alignment: _right), // Price
+  (width: 98, flex: 0, alignment: _left), // Date
+  (width: 114, flex: 0, alignment: _left), // Status
+  (width: 102, flex: 0, alignment: _left), // Delivery
+  (width: 108, flex: 0, alignment: _left), // Delivery date
+];
+
+/// Lays out one row, so the header and the rows always line up.
+class ServiceRow extends StatelessWidget {
+  const ServiceRow({super.key, required this.cells})
+      : assert(cells.length == _columns.length);
+
+  final List<Widget> cells;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 42,
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      child: Row(
+        children: [
+          for (final (i, column) in _columns.indexed)
+            if (column.width == null)
+              Expanded(flex: column.flex, child: _cell(i))
+            else
+              SizedBox(width: column.width, child: _cell(i)),
+        ],
+      ),
+    );
+  }
+
+  Widget _cell(int i) => Container(
+        alignment: _columns[i].alignment,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: cells[i],
+      );
+}
 
 class ServiceTile extends StatelessWidget {
   const ServiceTile({
@@ -25,165 +72,39 @@ class ServiceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = index % 2 == 0 ? Colors.white : Colors.grey.shade200;
-    final phoneNumber =
-        item.phoneNumber == 'null' ? '' : item.phoneNumber.toString();
-    final error = item.faults.map((e) => e.name).join(', ');
-    final expense = item.expense == null ? '' : item.expense!.formatted();
-    final price =
-        item.servicePrice == null ? '' : item.servicePrice!.formatted();
-    final issueDate = item.issueDate.formattedDate;
-    final deliveryDate =
-        item.deliveryDate == null ? '' : item.deliveryDate!.formattedDate;
+    final brand = item.brand.target?.name ?? '';
 
-    return InkWell(
-      hoverColor: Colors.transparent,
-      onTap: onTap,
-      child: Container(
-        height: _rowHeight,
-        decoration: BoxDecoration(
-          color: color,
-          border: Border(bottom: BorderSide(color: Colors.grey.shade300)),
+    return Material(
+      color: AppColors.surface,
+      shape: const Border(bottom: BorderSide(color: AppColors.border)),
+      child: InkWell(
+        onTap: onTap,
+        hoverColor: AppColors.primarySoft,
+        child: ServiceRow(
+          cells: [
+            _text('${index + 1}', color: AppColors.textMuted),
+            _text('${item.invoiceId}', weight: FontWeight.w500),
+            _text(item.customerName, weight: FontWeight.w500),
+            _text(item.phoneNumber == 'null' ? '' : item.phoneNumber),
+            _text('$brand ${item.model}'),
+            _text(item.faults.map((e) => e.name).join(', ')),
+            _text(item.expense?.formatted() ?? ''),
+            _text(item.servicePrice?.formatted() ?? '',
+                weight: FontWeight.w500),
+            _text(item.issueDate.formattedDate),
+            StatusChip(status: item.status),
+            StatusChip(status: item.location),
+            _text(item.deliveryDate?.formattedDate ?? ''),
+          ],
         ),
-        child: SeparatedRow(
-            separatorBuilder: (BuildContext context, int index) => _vDivider(),
-            children: [
-              _Box(text: (index + 1).toString(), width: 40),
-              _Box(
-                  text: item.invoiceId.toString(),
-                  width: 85,
-                  alignment: Alignment.centerLeft),
-              _Cell(text: item.customerName, flex: 2),
-              _Cell(text: phoneNumber),
-              _Cell(
-                  text: '${item.brand.target?.name ?? ''} ${item.model}',
-                  flex: 2),
-              _Cell(text: error, flex: 2),
-              _Box(
-                  text: expense,
-                  width: _priceWidth,
-                  alignment: Alignment.centerLeft),
-              _Box(
-                  text: price,
-                  width: _priceWidth,
-                  alignment: Alignment.centerLeft),
-              _Cell(text: issueDate, isCenter: true),
-              _Box(text: translate(item.status), color: setColor(item.status)),
-              _Box(
-                  text: translate(item.location),
-                  color: setColor(item.location)),
-              _Box(text: deliveryDate, color: Colors.grey.shade200),
-            ]),
       ),
     );
   }
+
+  Widget _text(String text, {Color? color, FontWeight? weight}) => Text(
+        text,
+        style: kDefaultTextStyle.copyWith(color: color, fontWeight: weight),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      );
 }
-
-Widget serviceHeader(BuildContext context, {bool isTrash = false}) {
-  final t = AppLocalizations.of(context)!;
-  return Container(
-    height: _rowHeight,
-    decoration: BoxDecoration(
-      color: isTrash ? Colors.black54 : const Color(0xFF4372C4),
-      border: Border(bottom: BorderSide(color: Colors.grey.shade300)),
-    ),
-    child: SeparatedRow(
-        separatorBuilder: (BuildContext context, int index) => _vDivider(),
-        children: [
-          _Box(text: t.no, width: 40, isHeader: true),
-          _Box(
-              text: t.invoiceId,
-              width: 85,
-              alignment: Alignment.centerLeft,
-              isHeader: true),
-          _Cell(text: t.customerName, flex: 2, isHeader: true),
-          _Cell(text: t.phoneNo, isHeader: true),
-          _Cell(text: t.model, flex: 2, isHeader: true),
-          _Cell(text: t.error, flex: 2, isHeader: true),
-          _Box(
-              text: t.expense,
-              isHeader: true,
-              width: _priceWidth,
-              alignment: Alignment.centerLeft),
-          _Box(
-              text: t.price,
-              isHeader: true,
-              width: _priceWidth,
-              alignment: Alignment.centerLeft),
-          _Cell(text: t.date, isCenter: true, isHeader: true),
-          _Box(text: t.status, isHeader: true),
-          _Box(text: t.delivery, isHeader: true),
-          _Box(text: t.deliveryDate, isHeader: true),
-        ]),
-  );
-}
-
-class _Cell extends StatelessWidget {
-  final String text;
-  final int flex;
-  final bool isCenter;
-  final bool isHeader;
-
-  const _Cell({
-    required this.text,
-    this.flex = 1,
-    this.isCenter = false,
-    this.isHeader = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final textStyle = isHeader
-        ? kBodyTextStyle.copyWith(
-            color: Colors.white, fontWeight: FontWeight.w600)
-        : kDefaultTextStyle;
-
-    return Expanded(
-      flex: flex,
-      child: Padding(
-        padding: EdgeInsets.only(left: isCenter ? 0.0 : _leftPadding),
-        child: Text(text,
-            style: textStyle,
-            textAlign: isCenter ? TextAlign.center : TextAlign.left,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis),
-      ),
-    );
-  }
-}
-
-class _Box extends StatelessWidget {
-  const _Box({
-    required this.text,
-    this.color = Colors.transparent,
-    this.width = 100,
-    this.isHeader = false,
-    this.alignment = Alignment.center,
-  });
-
-  final String text;
-  final double width;
-  final Color color;
-  final bool isHeader;
-  final Alignment alignment;
-
-  @override
-  Widget build(BuildContext context) {
-    final textStyle = isHeader
-        ? kBodyTextStyle.copyWith(
-            color: Colors.white, fontWeight: FontWeight.w600)
-        : kDefaultTextStyle;
-    final padding = alignment == Alignment.center ? 0.0 : _leftPadding;
-
-    return Container(
-        padding: EdgeInsets.only(left: padding),
-        width: width,
-        height: _rowHeight,
-        color: color,
-        alignment: alignment,
-        child: Text(text,
-            style: textStyle, maxLines: 1, overflow: TextOverflow.ellipsis));
-  }
-}
-
-Widget _vDivider() => Container(width: 1, color: _dividerColor);

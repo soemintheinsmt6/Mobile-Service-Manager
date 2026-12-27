@@ -1,9 +1,11 @@
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_service_manager/core/constants/app_colors.dart';
+import 'package:mobile_service_manager/l10n/app_localizations.dart';
 import '../../../core/constants/constants.dart';
+import '../../../core/utils/decoration.dart';
 import 'package:multi_dropdown/multi_dropdown.dart';
 import '../../../data/models/fault.dart';
+import 'labeled_field.dart';
 
 class CustomMultiSelectDropDownTextField extends StatelessWidget {
   const CustomMultiSelectDropDownTextField({
@@ -13,7 +15,6 @@ class CustomMultiSelectDropDownTextField extends StatelessWidget {
     required this.items,
     this.onChanged,
     this.controller,
-    this.padding = const EdgeInsets.symmetric(vertical: 10),
   });
 
   final String title;
@@ -21,63 +22,59 @@ class CustomMultiSelectDropDownTextField extends StatelessWidget {
   final List<DropdownItem<Fault>> items;
   final MultiSelectController<Fault>? controller;
   final Function(List<Fault>)? onChanged;
-  final EdgeInsetsGeometry padding;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: padding,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (showTitle)
-            Padding(
-              padding: const EdgeInsets.only(left: 4, bottom: 4),
-              child: Text(title, style: titleTextStyle),
-            ),
-          MultiDropdown(
-            controller: controller,
-            onSelectionChange: (selectedOptions) {
-              if (onChanged != null) {
-                onChanged!(selectedOptions);
+    return LabeledField(
+      title: title,
+      showTitle: showTitle,
+      child: MultiDropdown(
+        controller: controller,
+        onSelectionChange: (selectedOptions) {
+          if (onChanged != null) {
+            onChanged!(selectedOptions);
 
-                controller!.closeDropdown();
-              }
-            },
-            items: items,
-            searchEnabled: true,
-            chipDecoration: ChipDecoration(
-              spacing: 4,
-              runSpacing: 4,
-              labelStyle: kDefaultTextStyle,
-              deleteIcon: const Icon(CupertinoIcons.clear_circled,
-                  size: 16, color: Colors.black),
-              backgroundColor: const Color(0xFFE0E0E0),
-            ),
-            fieldDecoration: FieldDecoration(
-              hintText: title,
-              hintStyle: kDefaultTextStyle.copyWith(color: AppColors.hintColor),
-              labelStyle: kDefaultTextStyle,
-              showClearIcon: false,
-              backgroundColor: Colors.transparent,
-              padding: const EdgeInsets.all(12),
-              suffixIcon: const Icon(Icons.arrow_drop_down, size: 20),
-              border: const OutlineInputBorder(
-                borderSide: BorderSide(color: Colors.grey, width: 1.0),
-                borderRadius: BorderRadius.all(Radius.circular(8.0)),
-              ),
-              focusedBorder: const OutlineInputBorder(
-                borderSide: BorderSide(color: Colors.grey, width: 2.0),
-                borderRadius: BorderRadius.all(Radius.circular(8.0)),
-              ),
-            ),
-            dropdownDecoration:
-                const DropdownDecoration(elevation: 2, marginTop: -4),
-            dropdownItemDecoration: const DropdownItemDecoration(
-              selectedIcon: Icon(CupertinoIcons.checkmark_alt, size: 16),
-            ),
+            controller!.closeDropdown();
+          }
+        },
+        items: items,
+        searchEnabled: true,
+        chipDecoration: const ChipDecoration(
+          spacing: 4,
+          runSpacing: 4,
+          labelStyle: kDefaultTextStyle,
+          deleteIcon: Icon(Icons.close, size: 14, color: AppColors.textMuted),
+          backgroundColor: AppColors.primarySoft,
+        ),
+        fieldDecoration: FieldDecoration(
+          showClearIcon: false,
+          suffixIcon: const Icon(Icons.keyboard_arrow_down,
+              size: 18, color: AppColors.textMuted),
+          inputDecoration: kTextFieldDecoration(
+            hintText: showTitle ? '' : title,
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          ).copyWith(
+            hintStyle: kDefaultTextStyle.copyWith(color: AppColors.hintColor),
+            suffixIconConstraints:
+                const BoxConstraints(minWidth: 40, minHeight: 40),
           ),
-        ],
+        ),
+        searchDecoration: SearchFieldDecoration(
+          hintText: AppLocalizations.of(context)!.search,
+          textStyle: kDefaultTextStyle,
+          hintStyle: kDefaultTextStyle.copyWith(color: AppColors.hintColor),
+          searchIcon: const Icon(Icons.search, size: 18),
+        ),
+        dropdownDecoration: const DropdownDecoration(
+          elevation: 4,
+          marginTop: 4,
+          borderRadius: BorderRadius.all(Radius.circular(kRadius)),
+        ),
+        dropdownItemDecoration: const DropdownItemDecoration(
+          textStyle: kDefaultTextStyle,
+          selectedIcon: Icon(Icons.check, size: 16, color: AppColors.primary),
+        ),
       ),
     );
   }

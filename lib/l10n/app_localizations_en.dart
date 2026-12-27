@@ -286,4 +286,79 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profitMargin => 'Profit Margin';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get update => 'Update';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get about => 'About';
+
+  @override
+  String get export => 'Export';
+
+  @override
+  String get exportFailed => 'Export failed';
+
+  @override
+  String get deleteTitle => 'Delete?';
+
+  @override
+  String get deleteMessage => 'Are you sure you want to delete this?';
+
+  @override
+  String get newService => 'New Service';
+
+  @override
+  String get editService => 'Edit Service';
+
+  @override
+  String get customer => 'Customer';
+
+  @override
+  String get device => 'Device';
+
+  @override
+  String get repair => 'Repair';
+
+  @override
+  String get accessories => 'Accessories';
+
+  @override
+  String get previousPage => 'Previous page';
+
+  @override
+  String get nextPage => 'Next page';
+
+  @override
+  String get emptyServices => 'No services today';
+
+  @override
+  String get emptyServicesHint => 'New services you add will appear here.';
+
+  @override
+  String get emptySearch => 'No matching services';
+
+  @override
+  String get emptySearchHint => 'Try changing or resetting the search.';
+
+  @override
+  String get emptyBin => 'The bin is empty';
+
+  @override
+  String get emptyBinHint => 'Deleted services will appear here.';
+
+  @override
+  String get emptyCatalog => 'Nothing here yet';
+
+  @override
+  String get contactMe => 'You can reach me on:';
 }

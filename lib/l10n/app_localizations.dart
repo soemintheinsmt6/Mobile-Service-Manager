@@ -640,6 +640,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Profit Margin'**
   String get profitMargin;
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @update.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get update;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @about.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get about;
+
+  /// No description provided for @export.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get export;
+
+  /// No description provided for @exportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Export failed'**
+  String get exportFailed;
+
+  /// No description provided for @deleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete?'**
+  String get deleteTitle;
+
+  /// No description provided for @deleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this?'**
+  String get deleteMessage;
+
+  /// No description provided for @newService.
+  ///
+  /// In en, this message translates to:
+  /// **'New Service'**
+  String get newService;
+
+  /// No description provided for @editService.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Service'**
+  String get editService;
+
+  /// No description provided for @customer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get customer;
+
+  /// No description provided for @device.
+  ///
+  /// In en, this message translates to:
+  /// **'Device'**
+  String get device;
+
+  /// No description provided for @repair.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair'**
+  String get repair;
+
+  /// No description provided for @accessories.
+  ///
+  /// In en, this message translates to:
+  /// **'Accessories'**
+  String get accessories;
+
+  /// No description provided for @previousPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get previousPage;
+
+  /// No description provided for @nextPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get nextPage;
+
+  /// No description provided for @emptyServices.
+  ///
+  /// In en, this message translates to:
+  /// **'No services today'**
+  String get emptyServices;
+
+  /// No description provided for @emptyServicesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'New services you add will appear here.'**
+  String get emptyServicesHint;
+
+  /// No description provided for @emptySearch.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching services'**
+  String get emptySearch;
+
+  /// No description provided for @emptySearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Try changing or resetting the search.'**
+  String get emptySearchHint;
+
+  /// No description provided for @emptyBin.
+  ///
+  /// In en, this message translates to:
+  /// **'The bin is empty'**
+  String get emptyBin;
+
+  /// No description provided for @emptyBinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted services will appear here.'**
+  String get emptyBinHint;
+
+  /// No description provided for @emptyCatalog.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet'**
+  String get emptyCatalog;
+
+  /// No description provided for @contactMe.
+  ///
+  /// In en, this message translates to:
+  /// **'You can reach me on:'**
+  String get contactMe;
 }
 
 class _AppLocalizationsDelegate
