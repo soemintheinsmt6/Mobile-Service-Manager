@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/constants.dart';
 
-/// The title bar at the top of every screen.
+/// The toolbar at the top of every screen.
 class PageHeader extends StatelessWidget {
   const PageHeader({
     super.key,
@@ -19,9 +19,8 @@ class PageHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      constraints: const BoxConstraints(minHeight: 68),
-      padding:
-          const EdgeInsets.symmetric(horizontal: kPagePadding, vertical: 10),
+      height: kHeaderHeight,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: const BoxDecoration(
         color: AppColors.surface,
         border: Border(bottom: BorderSide(color: AppColors.border)),
@@ -40,7 +39,8 @@ class PageHeader extends StatelessWidget {
                     overflow: TextOverflow.ellipsis),
                 if (subtitle != null)
                   Text(subtitle!,
-                      style: titleTextStyle,
+                      style: kCaptionTextStyle.copyWith(
+                          fontWeight: FontWeight.w400),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis),
               ],

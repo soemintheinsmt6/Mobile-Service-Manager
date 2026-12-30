@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_service_manager/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,6 +16,7 @@ import 'package:mobile_service_manager/presentation/screens/edit_service_item_sc
 import 'package:mobile_service_manager/core/utils/extension.dart';
 import '../providers/service_item_provider.dart';
 import '../providers/object_box_provider.dart';
+import '../providers/unsaved_changes_provider.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/loading_overlay.dart';
 import '../widgets/page_header.dart';
@@ -34,6 +37,8 @@ class _ServiceItemListScreenState extends ConsumerState<ServiceItemListScreen> {
   static const _itemsPerPage = 50;
 
   final ScrollController _verticalController = ScrollController();
+  final TextEditingController _searchController = TextEditingController();
+  Timer? _searchTimer;
 
   String? _searchString;
   bool _isLoading = false;
@@ -41,8 +46,13 @@ class _ServiceItemListScreenState extends ConsumerState<ServiceItemListScreen> {
   /// The page of the search results. The notifier pages the normal list.
   int _searchPage = 0;
 
+  /// The service in the details panel. It stays open while the list changes.
+  ServiceItem? _selected;
+
   @override
   void dispose() {
+    _searchTimer?.cancel();
+    _searchController.dispose();
     _verticalController.dispose();
     super.dispose();
   }
@@ -76,13 +86,49 @@ class _ServiceItemListScreenState extends ConsumerState<ServiceItemListScreen> {
     }
   }
 
-  Future<void> _search() async {
+  Future<void> _select(ServiceItem item) async {
+    if (item.id == _selected?.id) return;
+    if (await confirmDiscardChanges(context, ref) && mounted) {
+      setState(() => _selected = item);
+    }
+  }
+
+  Future<void> _addService() async {
+    final added = await showCustomDialog<ServiceItem>(context,
+        width: 640, child: const ServiceItemForm());
+
+    // Show the new service, unless that would drop unsaved changes.
+    if (!mounted || added == null || ref.read(unsavedChangesProvider)) return;
+    setState(() => _selected = added);
+  }
+
+  void _onSearchChanged(String text) {
+    _searchTimer?.cancel();
+    _searchTimer = Timer(const Duration(milliseconds: 250), () {
+      final query = text.trim();
+      if (query.isEmpty) {
+        _resetSearch();
+        return;
+      }
+
+      ref.read(serviceItemsProvider.notifier).quickSearch(query);
+      _showResults(query);
+    });
+  }
+
+  Future<void> _openFilters() async {
     final searchString = await showCustomDialog<String>(context,
-        width: 600, child: const SearchServiceItemsScreen());
+        width: 640, child: const SearchServiceItemsScreen());
 
     // Closing the dialog without searching keeps the current results.
     if (!mounted || searchString == null) return;
 
+    _searchTimer?.cancel();
+    _searchController.clear();
+    _showResults(searchString);
+  }
+
+  void _showResults(String searchString) {
     setState(() {
       _searchString = searchString;
       _searchPage = 0;
@@ -91,6 +137,8 @@ class _ServiceItemListScreenState extends ConsumerState<ServiceItemListScreen> {
   }
 
   void _resetSearch() {
+    _searchTimer?.cancel();
+    _searchController.clear();
     setState(() {
       _searchString = null;
       _searchPage = 0;
@@ -115,29 +163,40 @@ class _ServiceItemListScreenState extends ConsumerState<ServiceItemListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final selected = _selected;
+
     return Scaffold(
       body: LayoutBuilder(
         builder: (context, constraints) {
-          final hasSidePanel = constraints.maxWidth >= kSidePanelBreakpoint;
+          final isBeside = constraints.maxWidth >= kDetailsBreakpoint;
 
           return Stack(
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(child: _list(hasSidePanel: hasSidePanel)),
-                  if (hasSidePanel)
-                    Container(
-                      width: kSidePanelWidth,
-                      decoration: const BoxDecoration(
-                        color: AppColors.surface,
-                        border:
-                            Border(left: BorderSide(color: AppColors.border)),
-                      ),
-                      child: const ServiceItemForm(),
-                    ),
-                ],
+              Positioned.fill(
+                right: selected != null && isBeside ? kDetailsWidth : 0,
+                child: _list(),
               ),
+              if (selected != null)
+                Positioned(
+                  top: 0,
+                  bottom: 0,
+                  right: 0,
+                  width: kDetailsWidth,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      boxShadow: [
+                        if (!isBeside)
+                          const BoxShadow(
+                              color: Color(0x33000000), blurRadius: 24),
+                      ],
+                    ),
+                    child: EditServiceItemScreen(
+                      key: ValueKey(selected.id),
+                      serviceItem: selected,
+                      onClose: () => setState(() => _selected = null),
+                    ),
+                  ),
+                ),
               if (_isLoading) const LoadingOverlay(),
             ],
           );
@@ -146,7 +205,7 @@ class _ServiceItemListScreenState extends ConsumerState<ServiceItemListScreen> {
     );
   }
 
-  Widget _list({required bool hasSidePanel}) {
+  Widget _list() {
     final t = AppLocalizations.of(context)!;
     final serviceItems = ref.watch(serviceItemsProvider);
     final notifier = ref.read(serviceItemsProvider.notifier);
@@ -158,47 +217,34 @@ class _ServiceItemListScreenState extends ConsumerState<ServiceItemListScreen> {
     final page = isSearchActive
         ? _searchPage.clamp(0, lastPage)
         : notifier.currentPage;
-    final startIndex = page * _itemsPerPage;
     final items = isSearchActive
-        ? serviceItems.skip(startIndex).take(_itemsPerPage).toList()
+        ? serviceItems.skip(page * _itemsPerPage).take(_itemsPerPage).toList()
         : serviceItems;
 
     return Column(
       children: [
-        PageHeader(
-          title: t.serviceList,
-          subtitle: isSearchActive
-              ? [
-                  '${totalItems.formatted()} ${t.results}',
-                  if (_searchString?.isNotEmpty ?? false) _searchString!,
-                ].join(' · ')
-              : DateTime.now().toString().formattedDate,
-          actions: [
-            if (isSearchActive) ...[
-              TextButton(onPressed: _resetSearch, child: Text(t.reset)),
-              _exportMenu(t, serviceItems),
-            ],
-            OutlinedButton.icon(
-              onPressed: _search,
-              icon: const Icon(Icons.search, size: 18),
-              label: Text(t.search),
+        LayoutBuilder(
+          builder: (context, constraints) => PageHeader(
+            title: t.serviceList,
+            subtitle: isSearchActive
+                ? [
+                    '${totalItems.formatted()} ${t.results}',
+                    if (_searchString?.isNotEmpty ?? false) _searchString!,
+                  ].join(' · ')
+                : DateTime.now().toString().formattedDate,
+            actions: _actions(
+              t,
+              results: isSearchActive ? serviceItems : null,
+              isCompact: constraints.maxWidth < 760,
             ),
-            if (!hasSidePanel)
-              FilledButton.icon(
-                onPressed: () => showCustomDialog(context,
-                    width: 420, child: const ServiceItemForm(isDialog: true)),
-                icon: const Icon(Icons.add, size: 18),
-                label: Text(t.newService),
-              ),
-          ],
+          ),
         ),
         Expanded(
           child: ServiceTable(
             items: items,
-            startIndex: startIndex,
+            selectedId: _selected?.id,
             verticalController: _verticalController,
-            onTap: (item) => showCustomDialog(context,
-                width: 720, child: EditServiceItemScreen(serviceItem: item)),
+            onTap: _select,
             emptyState: isSearchActive
                 ? EmptyState(
                     icon: Icons.search_off,
@@ -223,7 +269,72 @@ class _ServiceItemListScreenState extends ConsumerState<ServiceItemListScreen> {
     );
   }
 
-  Widget _exportMenu(AppLocalizations t, List<ServiceItem> items) {
+  /// [results] is null when no search is active.
+  List<Widget> _actions(
+    AppLocalizations t, {
+    required List<ServiceItem>? results,
+    required bool isCompact,
+  }) {
+    return [
+      if (results != null) ...[
+        TextButton(onPressed: _resetSearch, child: Text(t.reset)),
+        _exportMenu(t, results, isCompact: isCompact),
+      ],
+      SizedBox(
+        width: isCompact ? 150 : 210,
+        height: kControlHeight,
+        child: TextField(
+          controller: _searchController,
+          style: kDefaultTextStyle,
+          textAlignVertical: TextAlignVertical.center,
+          onChanged: _onSearchChanged,
+          decoration: InputDecoration(
+            hintText: t.searchHint,
+            hintStyle: kDefaultTextStyle.copyWith(color: AppColors.hintColor),
+            isDense: true,
+            filled: true,
+            fillColor: AppColors.hover,
+            hoverColor: Colors.transparent,
+            prefixIcon:
+                const Icon(Icons.search, size: 16, color: AppColors.textMuted),
+            // As tall as the field, which otherwise shrinks to its text.
+            prefixIconConstraints: const BoxConstraints.tightFor(
+                width: 28, height: kControlHeight),
+            contentPadding: const EdgeInsets.only(right: 8),
+            enabledBorder: OutlineInputBorder(
+              borderSide: BorderSide.none,
+              borderRadius: BorderRadius.circular(kRadius),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderSide: const BorderSide(color: AppColors.primary, width: 2),
+              borderRadius: BorderRadius.circular(kRadius),
+            ),
+          ),
+        ),
+      ),
+      IconButton(
+        tooltip: t.moreFilters,
+        onPressed: _openFilters,
+        icon: const Icon(Icons.tune),
+      ),
+      if (isCompact)
+        IconButton.filled(
+          tooltip: t.newService,
+          color: Colors.white,
+          onPressed: _addService,
+          icon: const Icon(Icons.add),
+        )
+      else
+        FilledButton.icon(
+          onPressed: _addService,
+          icon: const Icon(Icons.add, size: 16),
+          label: Text(t.newService),
+        ),
+    ];
+  }
+
+  Widget _exportMenu(AppLocalizations t, List<ServiceItem> items,
+      {required bool isCompact}) {
     return MenuAnchor(
       menuChildren: [
         MenuItemButton(
@@ -237,13 +348,17 @@ class _ServiceItemListScreenState extends ConsumerState<ServiceItemListScreen> {
           child: const Text('PDF'),
         ),
       ],
-      builder: (context, controller, _) => OutlinedButton.icon(
-        onPressed: items.isEmpty
+      builder: (context, controller, _) {
+        final onPressed = items.isEmpty
             ? null
-            : () => controller.isOpen ? controller.close() : controller.open(),
-        icon: const Icon(Icons.file_download_outlined, size: 18),
-        label: Text(t.export),
-      ),
+            : () => controller.isOpen ? controller.close() : controller.open();
+        const icon = Icon(Icons.file_download_outlined, size: 18);
+
+        return isCompact
+            ? IconButton(tooltip: t.export, onPressed: onPressed, icon: icon)
+            : OutlinedButton.icon(
+                onPressed: onPressed, icon: icon, label: Text(t.export));
+      },
     );
   }
 }

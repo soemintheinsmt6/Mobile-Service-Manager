@@ -71,7 +71,7 @@ class CatalogView<T extends Item> extends StatelessWidget {
             actions: [
               FilledButton.icon(
                 onPressed: () => _add(context),
-                icon: const Icon(Icons.add, size: 18),
+                icon: const Icon(Icons.add, size: 16),
                 label: Text(addLabel),
               ),
             ],
@@ -115,21 +115,20 @@ class CatalogView<T extends Item> extends StatelessWidget {
     final t = AppLocalizations.of(context)!;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      padding: const EdgeInsets.fromLTRB(14, 5, 8, 5),
       child: Row(
         children: [
           SizedBox(
-            width: 36,
-            child: Text('${index + 1}', style: titleTextStyle),
+            width: 34,
+            child: Text('${index + 1}', style: kMutedTextStyle),
           ),
           Expanded(
             child: Text(item.name,
-                style: kDefaultTextStyle.copyWith(
-                    fontSize: 13, fontWeight: FontWeight.w500)),
+                style: kDefaultTextStyle.copyWith(fontWeight: FontWeight.w500)),
           ),
           IconButton(
             tooltip: t.edit,
-            iconSize: 18,
+            iconSize: 16,
             color: AppColors.textMuted,
             icon: const Icon(Icons.edit_outlined),
             onPressed: () => _rename(context, item),
@@ -137,7 +136,7 @@ class CatalogView<T extends Item> extends StatelessWidget {
           if (onDelete != null)
             IconButton(
               tooltip: t.delete,
-              iconSize: 18,
+              iconSize: 16,
               color: AppColors.danger,
               icon: const Icon(Icons.delete_outline),
               onPressed: () => _delete(context, item),
@@ -180,11 +179,14 @@ class _NameDialogState extends State<_NameDialog> {
   Widget build(BuildContext context) {
     return TitledPanel(
       title: widget.title,
-      footer: FilledButton(onPressed: _submit, child: Text(widget.action)),
-      child: CustomTextFormField(
-        title: widget.label,
-        controller: _controller,
-        onFieldSubmitted: (_) => _submit(),
+      action: FilledButton(onPressed: _submit, child: Text(widget.action)),
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 14),
+        child: CustomTextFormField(
+          title: widget.label,
+          controller: _controller,
+          onFieldSubmitted: (_) => _submit(),
+        ),
       ),
     );
   }

@@ -131,6 +131,27 @@ class ServiceItemsNotifier extends StateNotifier<List<ServiceItem>> {
       toDate: toDate,
     );
 
+    _showResults(results);
+  }
+
+  /// Finds [text] in customer names, or a number in invoice IDs and phone
+  /// numbers.
+  void quickSearch(String text) {
+    final byName = repository.searchServiceItems(customerName: text);
+    final isNumber = int.tryParse(text) != null;
+
+    // One service can match in several ways but should appear once.
+    _showResults({
+      for (final item in [
+        if (isNumber) ...repository.searchServiceItems(invoiceId: text),
+        if (isNumber) ...repository.searchServiceItems(phoneNumber: text),
+        ...byName,
+      ])
+        item.id: item,
+    }.values.toList());
+  }
+
+  void _showResults(List<ServiceItem> results) {
     _isSearchActive = true;
     _currentPage = 0;
     _totalCount = results.length;

@@ -1,4 +1,3 @@
-import 'package:dropdown_textfield/dropdown_textfield.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_service_manager/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,15 +7,15 @@ import 'package:mobile_service_manager/core/utils/extension.dart';
 import 'package:mobile_service_manager/core/utils/utils.dart';
 import '../../data/models/brand.dart';
 import '../../data/models/fault.dart';
+import '../../data/models/item.dart';
 import '../providers/brand_provider.dart';
 import '../providers/fault_provider.dart';
 import '../providers/service_item_provider.dart';
 import '../../core/utils/alert.dart';
 import '../../core/utils/date_time_picker.dart';
-import '../widgets/text_fields/custom_date_picker_text_field.dart';
-import '../widgets/text_fields/custom_drop_down_text_field.dart';
-import '../widgets/text_fields/custom_text_form_field.dart';
-import '../widgets/text_fields/labeled_field.dart';
+import '../widgets/form_section.dart';
+import '../widgets/picker_field.dart';
+import '../widgets/status_chip.dart';
 import '../widgets/titled_panel.dart';
 
 enum _DateFilter { none, specific, range }
@@ -37,16 +36,6 @@ class _SearchServiceItemsState extends ConsumerState<SearchServiceItemsScreen> {
   final TextEditingController _customerNameController = TextEditingController();
   final TextEditingController _phoneNumberController = TextEditingController();
 
-  final _brandController = SingleValueDropDownController();
-  final _faultController = SingleValueDropDownController();
-  final _technicianController = SingleValueDropDownController();
-  final _serviceStatusController = SingleValueDropDownController();
-  final _deliveryStatusController = SingleValueDropDownController();
-
-  final TextEditingController _specificDateController = TextEditingController();
-  final TextEditingController _fromDateController = TextEditingController();
-  final TextEditingController _toDateController = TextEditingController();
-
   _DateFilter _dateFilter = _DateFilter.none;
 
   Brand? _selectedBrand;
@@ -56,6 +45,8 @@ class _SearchServiceItemsState extends ConsumerState<SearchServiceItemsScreen> {
   DateTime? _specificDateTime;
   DateTime? _fromDateTime;
   DateTime? _toDateTime;
+
+  // Stored values, such as `in_progress`.
   String? _deviceStatus;
   String? _deliveryStatus;
 
@@ -64,36 +55,24 @@ class _SearchServiceItemsState extends ConsumerState<SearchServiceItemsScreen> {
     _invoiceController.dispose();
     _customerNameController.dispose();
     _phoneNumberController.dispose();
-    _brandController.dispose();
-    _faultController.dispose();
-    _technicianController.dispose();
-    _specificDateController.dispose();
-    _fromDateController.dispose();
-    _toDateController.dispose();
-    _serviceStatusController.dispose();
-    _deliveryStatusController.dispose();
     super.dispose();
   }
 
-  Future<void> _createDateTimePicker(Date date) async {
-    final dateTime = await showDateTimePicker(context);
+  Future<void> _pickDate(Date date, DateTime? initialDate) async {
+    final dateTime =
+        await showDateTimePicker(context, initialDate: initialDate);
     if (dateTime == null || !mounted) return;
 
-    final text = dateTime.toString().formattedDate;
-
-    switch (date) {
-      case Date.specific:
-        _specificDateTime = dateTime;
-        _specificDateController.text = text;
-
-      case Date.from:
-        _fromDateTime = dateTime;
-        _fromDateController.text = text;
-
-      case Date.to:
-        _toDateTime = dateTime;
-        _toDateController.text = text;
-    }
+    setState(() {
+      switch (date) {
+        case Date.specific:
+          _specificDateTime = dateTime;
+        case Date.from:
+          _fromDateTime = dateTime;
+        case Date.to:
+          _toDateTime = dateTime;
+      }
+    });
   }
 
   bool _validateInput() {
@@ -147,47 +126,23 @@ class _SearchServiceItemsState extends ConsumerState<SearchServiceItemsScreen> {
   }
 
   String _generateSearchString() {
-    List<String> parts = [];
+    final parts = [
+      _invoiceController.text,
+      _customerNameController.text,
+      _phoneNumberController.text,
+      _selectedBrand?.name ?? '',
+      _selectedFault?.name ?? '',
+      _selectedTechnician?.name ?? '',
+      translate(_deviceStatus ?? ''),
+      translate(_deliveryStatus ?? ''),
+      if (_dateFilter == _DateFilter.specific)
+        _specificDateTime!.toString().formattedDate,
+      if (_dateFilter == _DateFilter.range)
+        '${_fromDateTime!.toString().formattedDate} - '
+            '${_toDateTime!.toString().formattedDate}',
+    ];
 
-    if (_invoiceController.text.isNotEmpty) {
-      parts.add(_invoiceController.text);
-    }
-    if (_customerNameController.text.isNotEmpty) {
-      parts.add(_customerNameController.text);
-    }
-
-    if (_phoneNumberController.text.isNotEmpty) {
-      parts.add(_phoneNumberController.text);
-    }
-
-    if (_selectedBrand != null) {
-      parts.add(_selectedBrand!.name);
-    }
-    if (_selectedFault != null) {
-      parts.add(_selectedFault!.name);
-    }
-    if (_selectedTechnician != null) {
-      parts.add(_selectedTechnician!.name);
-    }
-
-    if (_deviceStatus != null && _deviceStatus!.isNotEmpty) {
-      parts.add(translate(_deviceStatus!));
-    }
-    if (_deliveryStatus != null && _deliveryStatus!.isNotEmpty) {
-      parts.add(translate(_deliveryStatus!));
-    }
-
-    if (_dateFilter == _DateFilter.specific) {
-      parts.add(_specificDateTime!.toString().formattedDate);
-    }
-
-    if (_dateFilter == _DateFilter.range) {
-      final from = _fromDateTime!.toString().formattedDate;
-      final to = _toDateTime!.toString().formattedDate;
-      parts.add('$from - $to');
-    }
-
-    return parts.join('/');
+    return parts.where((part) => part.isNotEmpty).join('/');
   }
 
   @override
@@ -196,132 +151,122 @@ class _SearchServiceItemsState extends ConsumerState<SearchServiceItemsScreen> {
 
     return TitledPanel(
       title: t.search,
-      footer:
+      action:
           FilledButton(onPressed: _searchServiceItems, child: Text(t.search)),
-      child: Column(
-        children: [
-          FieldPair(
-            CustomTextFormField(
-                title: t.invoiceId,
-                controller: _invoiceController,
-                onFieldSubmitted: (_) => _searchServiceItems()),
-            CustomTextFormField(
-                title: t.customerName,
-                controller: _customerNameController,
-                onFieldSubmitted: (_) => _searchServiceItems()),
-          ),
-          FieldPair(
-            CustomTextFormField(
-                title: t.phoneNumber,
-                controller: _phoneNumberController,
-                onFieldSubmitted: (_) => _searchServiceItems()),
-            _dropDown(
-              title: t.brand,
-              controller: _brandController,
-              options: [
-                for (final brand in ref.watch(brandsProvider))
-                  DropDownValueModel(value: brand, name: brand.name),
-              ],
-              onChanged: (value) => _selectedBrand = value,
-            ),
-          ),
-          FieldPair(
-            _dropDown(
-              title: t.error,
-              controller: _faultController,
-              options: [
-                for (final fault in ref.watch(faultsProvider))
-                  DropDownValueModel(value: fault, name: fault.name),
-              ],
-              onChanged: (value) => _selectedFault = value,
-            ),
-            _dropDown(
-              title: t.technician,
-              controller: _technicianController,
-              options: [
-                for (final technician in ref.watch(techniciansProvider))
-                  DropDownValueModel(value: technician, name: technician.name),
-              ],
-              onChanged: (value) => _selectedTechnician = value,
-            ),
-          ),
-          FieldPair(
-            _statusDropDown(t, t.serviceStatus, serviceStatus,
-                controller: _serviceStatusController,
-                onChanged: (status) => _deviceStatus = status),
-            _statusDropDown(t, t.deliveryStatus, deliveryStatus,
-                controller: _deliveryStatusController,
-                onChanged: (status) => _deliveryStatus = status),
-          ),
-          CustomDropDownTextField(
-            title: t.dateType,
-            initialValue: t.noDateSelected,
-            enableSearch: false,
-            dropDownList: [
-              DropDownValueModel(
-                  value: _DateFilter.none, name: t.noDateSelected),
-              DropDownValueModel(
-                  value: _DateFilter.specific, name: t.specificDate),
-              DropDownValueModel(
-                  value: _DateFilter.range, name: t.fromDateToDate),
+      child: FormColumns(
+        left: [
+          FormSection(
+            title: t.customer,
+            rows: [
+              _textRow(t.invoiceId, _invoiceController, autofocus: true),
+              _textRow(t.customerName, _customerNameController),
+              _textRow(t.phoneNumber, _phoneNumberController),
             ],
-            onChanged: (item) => setState(() => _dateFilter = item.value),
           ),
-          if (_dateFilter == _DateFilter.specific)
-            CustomDatePickerTextField(
-              title: t.specificDate,
-              controller: _specificDateController,
-              onTap: () => _createDateTimePicker(Date.specific),
-            ),
-          if (_dateFilter == _DateFilter.range)
-            FieldPair(
-              CustomDatePickerTextField(
-                title: t.fromDate,
-                controller: _fromDateController,
-                onTap: () => _createDateTimePicker(Date.from),
-              ),
-              CustomDatePickerTextField(
-                title: t.toDate,
-                controller: _toDateController,
-                onTap: () => _createDateTimePicker(Date.to),
-              ),
-            ),
+          FormSection(title: t.date, rows: _dateRows(t)),
+        ],
+        right: [
+          FormSection(
+            title: t.repair,
+            rows: [
+              _itemRow(t.brand, ref.watch(brandsProvider),
+                  value: _selectedBrand,
+                  onChanged: (brand) => _selectedBrand = brand),
+              _itemRow(t.error, ref.watch(faultsProvider),
+                  value: _selectedFault,
+                  onChanged: (fault) => _selectedFault = fault),
+              _itemRow(t.technician, ref.watch(techniciansProvider),
+                  value: _selectedTechnician,
+                  onChanged: (technician) => _selectedTechnician = technician),
+            ],
+          ),
+          FormSection(
+            title: t.status,
+            rows: [
+              _statusRow(t, t.repair, serviceStatus,
+                  value: _deviceStatus,
+                  onChanged: (status) => _deviceStatus = status),
+              _statusRow(t, t.delivery, deliveryStatus,
+                  value: _deliveryStatus,
+                  onChanged: (status) => _deliveryStatus = status),
+            ],
+          ),
         ],
       ),
     );
   }
 
-  Widget _dropDown({
-    required String title,
-    required SingleValueDropDownController controller,
-    required List<DropDownValueModel> options,
-    required ValueChanged<dynamic> onChanged,
-    bool enableSearch = true,
-  }) {
-    return CustomDropDownTextField(
-      title: title,
-      clearOption: true,
-      enableSearch: enableSearch,
-      controller: controller,
-      dropDownList: options,
-      onChanged: (item) =>
-          onChanged(item is DropDownValueModel ? item.value : null),
-    );
+  Widget _textRow(String label, TextEditingController controller,
+          {bool autofocus = false}) =>
+      FormTextRow(
+        label: label,
+        controller: controller,
+        autofocus: autofocus,
+        onSubmitted: _searchServiceItems,
+      );
+
+  List<Widget> _dateRows(AppLocalizations t) {
+    return [
+      FormRow(
+        label: t.dateType,
+        child: PickerField<_DateFilter>(
+          options: _DateFilter.values,
+          value: _dateFilter,
+          labelOf: (filter) => switch (filter) {
+            _DateFilter.none => t.none,
+            _DateFilter.specific => t.specificDate,
+            _DateFilter.range => t.fromDateToDate,
+          },
+          onChanged: (filter) => setState(() => _dateFilter = filter!),
+        ),
+      ),
+      if (_dateFilter == _DateFilter.specific)
+        _dateRow(t.specificDate, Date.specific, _specificDateTime),
+      if (_dateFilter == _DateFilter.range) ...[
+        _dateRow(t.fromDate, Date.from, _fromDateTime),
+        _dateRow(t.toDate, Date.to, _toDateTime),
+      ],
+    ];
   }
 
-  Widget _statusDropDown(
-      AppLocalizations t, String title, List<String> statuses,
-      {required SingleValueDropDownController controller,
-      required ValueChanged<String?> onChanged}) {
-    return _dropDown(
-      title: title,
-      controller: controller,
-      enableSearch: false,
-      options: [
-        for (final status in statuses)
-          DropDownValueModel(name: localizedStatus(t, status), value: status),
-      ],
-      onChanged: (value) => onChanged(value == null ? null : store(value)),
-    );
-  }
+  Widget _dateRow(String label, Date date, DateTime? value) => FormRow(
+        label: label,
+        child: DateField(date: value, onPressed: () => _pickDate(date, value)),
+      );
+
+  Widget _itemRow<T extends Item>(
+    String label,
+    List<T> items, {
+    required T? value,
+    required ValueChanged<T?> onChanged,
+  }) =>
+      FormRow(
+        label: label,
+        child: PickerField<T>(
+          options: items,
+          value: value,
+          labelOf: (item) => item.name,
+          isClearable: true,
+          onChanged: (item) => setState(() => onChanged(item)),
+        ),
+      );
+
+  Widget _statusRow(
+    AppLocalizations t,
+    String label,
+    List<String> statuses, {
+    required String? value,
+    required ValueChanged<String?> onChanged,
+  }) =>
+      FormRow(
+        label: label,
+        child: PickerField<String>(
+          options: statuses.map(store).toList(),
+          value: value,
+          labelOf: (status) => localizedStatus(t, status),
+          leadingOf: (status) => StatusDot(color: setColor(status)),
+          isClearable: true,
+          onChanged: (status) => setState(() => onChanged(status)),
+        ),
+      );
 }

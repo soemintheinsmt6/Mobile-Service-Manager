@@ -115,5 +115,17 @@
   "emptyBin": "The bin is empty",
   "emptyBinHint": "Deleted services will appear here.",
   "emptyCatalog": "Nothing here yet",
-  "contactMe": "You can reach me on:"
+  "contactMe": "You can reach me on:",
+  "workshop": "Workshop",
+  "catalogue": "Catalogue",
+  "records": "Records",
+  "searchHint": "Invoice, name, phone",
+  "moreFilters": "More filters",
+  "none": "None",
+  "required": "Required",
+  "optional": "Optional",
+  "payment": "Payment",
+  "discard": "Discard",
+  "discardTitle": "Discard changes?",
+  "discardMessage": "This service has changes that are not saved."
 }

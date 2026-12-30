@@ -34,28 +34,22 @@ class PaginationBar extends StatelessWidget {
             '${t.ofLabel} ${totalItems.formatted()}';
 
     return Container(
-      height: 48,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      height: 34,
+      padding: const EdgeInsets.only(left: 16, right: 8),
       decoration: const BoxDecoration(
         color: AppColors.surface,
         border: Border(top: BorderSide(color: AppColors.border)),
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          Text('${t.rowsPerPage}: $pageSize', style: titleTextStyle),
-          const SizedBox(width: 20),
-          Text(range, style: kDefaultTextStyle),
-          const SizedBox(width: 8),
+          Expanded(child: Text(range, style: kMutedTextStyle)),
           IconButton(
             tooltip: t.previousPage,
-            iconSize: 20,
             icon: const Icon(Icons.chevron_left),
             onPressed: page > 0 ? () => onPageChanged(page - 1) : null,
           ),
           IconButton(
             tooltip: t.nextPage,
-            iconSize: 20,
             icon: const Icon(Icons.chevron_right),
             onPressed: (page + 1) * pageSize < totalItems
                 ? () => onPageChanged(page + 1)

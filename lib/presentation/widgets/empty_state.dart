@@ -33,7 +33,7 @@ class EmptyState extends StatelessWidget {
             if (message != null) ...[
               const SizedBox(height: 4),
               Text(message!,
-                  style: titleTextStyle, textAlign: TextAlign.center),
+                  style: kMutedTextStyle,textAlign: TextAlign.center),
             ],
           ],
         ),

@@ -361,4 +361,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contactMe => 'You can reach me on:';
+
+  @override
+  String get workshop => 'Workshop';
+
+  @override
+  String get catalogue => 'Catalogue';
+
+  @override
+  String get records => 'Records';
+
+  @override
+  String get searchHint => 'Invoice, name, phone';
+
+  @override
+  String get moreFilters => 'More filters';
+
+  @override
+  String get none => 'None';
+
+  @override
+  String get required => 'Required';
+
+  @override
+  String get optional => 'Optional';
+
+  @override
+  String get payment => 'Payment';
+
+  @override
+  String get discard => 'Discard';
+
+  @override
+  String get discardTitle => 'Discard changes?';
+
+  @override
+  String get discardMessage => 'This service has changes that are not saved.';
 }

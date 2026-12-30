@@ -102,24 +102,27 @@ lib/
 │   │   └── trash_list_screen.dart         # Trash / recycle bin
 │   └── widgets/
 │       ├── text_fields/
-│       │   ├── custom_date_picker_text_field.dart
-│       │   ├── custom_drop_down_text_field.dart
-│       │   ├── custom_multi_select_drop_down_text_field.dart
 │       │   ├── custom_text_form_field.dart
-│       │   └── labeled_field.dart         # Field title & two-column row
+│       │   └── labeled_field.dart         # Field with its title above
+│       ├── app_sidebar.dart               # Navigation
 │       ├── catalog_view.dart              # Brand / technician / fault list
 │       ├── custom_check_box.dart          # Custom checkbox
 │       ├── empty_state.dart               # Message for empty lists
+│       ├── form_section.dart              # Grouped form rows
+│       ├── icon_tile.dart                 # Icon on a coloured square
 │       ├── info_card.dart                 # About dialog
 │       ├── legacy_packages.dart           # Bridge for old Material packages
 │       ├── loading_overlay.dart           # Blocks the screen during work
 │       ├── page_header.dart               # Screen title bar
 │       ├── pagination_bar.dart            # Table paging
+│       ├── picker_field.dart              # Pop-up menus & date fields
 │       ├── revenue_card.dart              # Revenue totals
+│       ├── service_draft.dart             # Unsaved values of a service
+│       ├── service_fields.dart            # Fields of a service
 │       ├── service_table.dart             # Service item table
 │       ├── service_tile.dart              # Service item row
 │       ├── status_chip.dart               # Status label
-│       └── titled_panel.dart              # Dialog & side panel frame
+│       └── titled_panel.dart              # Dialog frame
 │
 ├── main.dart                              # App entry point
 ├── firebase_options.dart                  # Firebase config

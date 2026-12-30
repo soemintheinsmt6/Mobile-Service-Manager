@@ -362,4 +362,41 @@ class AppLocalizationsMy extends AppLocalizations {
 
   @override
   String get contactMe => 'ဆက်သွယ်ရန်:';
+
+  @override
+  String get workshop => 'ဆိုင်';
+
+  @override
+  String get catalogue => 'အမျိုးအစားများ';
+
+  @override
+  String get records => 'မှတ်တမ်းများ';
+
+  @override
+  String get searchHint => 'ပြေစာ၊ အမည်၊ ဖုန်း';
+
+  @override
+  String get moreFilters => 'အသေးစိတ်ရှာဖွေမည်';
+
+  @override
+  String get none => 'မရွေးပါ';
+
+  @override
+  String get required => 'ဖြည့်ရန်လိုသည်';
+
+  @override
+  String get optional => 'မဖြည့်လည်းရသည်';
+
+  @override
+  String get payment => 'ငွေပေးချေမှု';
+
+  @override
+  String get discard => 'မသိမ်းတော့ပါ';
+
+  @override
+  String get discardTitle => 'ပြင်ဆင်ချက်များကို မသိမ်းတော့ဘူးလား?';
+
+  @override
+  String get discardMessage =>
+      'ဤစာရင်းတွင် မသိမ်းရသေးသော ပြင်ဆင်ချက်များ ရှိသည်။';
 }

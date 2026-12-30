@@ -25,7 +25,7 @@ class LoadingOverlay extends StatelessWidget {
                 if (message != null && message!.isNotEmpty) ...[
                   const SizedBox(height: 16),
                   Text(message!,
-                      style: kBodyTextStyle, textAlign: TextAlign.center),
+                      style: kDefaultTextStyle,textAlign: TextAlign.center),
                 ],
               ],
             ),

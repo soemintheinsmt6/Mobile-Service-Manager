@@ -32,7 +32,7 @@ class RevenueCard extends StatelessWidget {
         Text(title, style: kSectionTextStyle),
         const SizedBox(height: 2),
         Text('${t.totalItems}: ${revenue.totalServiceItemCount.formatted()}',
-            style: titleTextStyle),
+            style: kMutedTextStyle),
         const SizedBox(height: 14),
         _equalHeightRow([
           _moneyTile(t.netProfit, revenue.profit,
@@ -73,8 +73,8 @@ class RevenueCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: titleTextStyle),
-            const SizedBox(height: 8),
+            Text(label, style: kMutedTextStyle),
+            const SizedBox(height: 4),
             FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
@@ -87,8 +87,8 @@ class RevenueCard extends StatelessWidget {
               ),
             ),
             if (note != null) ...[
-              const SizedBox(height: 6),
-              Text(note, style: titleTextStyle),
+              const SizedBox(height: 2),
+              Text(note, style: kMutedTextStyle),
             ],
           ],
         ),
@@ -104,7 +104,7 @@ class RevenueCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(title,
-                style: kBodyTextStyle.copyWith(fontWeight: FontWeight.bold)),
+                style: kDefaultTextStyle.copyWith(fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             for (final MapEntry(key: status, value: count) in counts.entries)
               Padding(
@@ -115,10 +115,10 @@ class RevenueCard extends StatelessWidget {
                     StatusDot(color: setColor(status)),
                     Expanded(
                       child: Text(localizedStatus(t, status),
-                          style: kDefaultTextStyle.copyWith(fontSize: 13)),
+                          style: kDefaultTextStyle),
                     ),
                     Text(count.formatted(),
-                        style: kBodyTextStyle.copyWith(
+                        style: kDefaultTextStyle.copyWith(
                             fontWeight: FontWeight.bold)),
                   ],
                 ),

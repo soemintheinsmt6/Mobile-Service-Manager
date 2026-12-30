@@ -1,51 +1,58 @@
 import 'package:material_ui/material_ui.dart';
 import 'app_colors.dart';
 
-/// Bundled in pubspec.yaml, so text looks the same offline.
-const kFontFamily = 'Montserrat';
-
-/// Montserrat has no Burmese letters.
+/// System fonts may lack Burmese letters. Bundled in pubspec.yaml.
 const kFontFamilyFallback = ['NotoSansMyanmar'];
 
-const kRadius = 8.0;
-const kCardRadius = 12.0;
+const kRadius = 7.0;
+const kCardRadius = 10.0;
 const kPagePadding = 20.0;
+const kControlHeight = 28.0;
+const kHeaderHeight = 52.0;
 
-/// Below this content width the entry form opens as a dialog.
-const kSidePanelBreakpoint = 1000.0;
-const kSidePanelWidth = 320.0;
+const kSidebarWidth = 204.0;
+const kDetailsWidth = 320.0;
 
+/// Below this content width the details cover the table instead of
+/// sitting beside it.
+const kDetailsBreakpoint = 900.0;
+
+// These leave out the font family, so text uses the system font that
+// buildAppTheme picks.
 const kDefaultTextStyle = TextStyle(
-  fontFamily: kFontFamily,
   fontFamilyFallback: kFontFamilyFallback,
-  fontSize: 12,
-  color: AppColors.text,
-);
-
-const kBodyTextStyle = TextStyle(
-  fontFamily: kFontFamily,
-  fontFamilyFallback: kFontFamilyFallback,
-  fontSize: 14,
+  fontSize: 13,
+  letterSpacing: 0,
   color: AppColors.text,
 );
 
 const kSectionTextStyle = TextStyle(
-  fontFamily: kFontFamily,
   fontFamilyFallback: kFontFamilyFallback,
-  fontSize: 16,
-  fontWeight: FontWeight.bold,
+  fontSize: 15,
+  letterSpacing: 0,
+  fontWeight: FontWeight.w600,
   color: AppColors.text,
 );
 
 const kHeaderTextStyle = TextStyle(
-  fontFamily: kFontFamily,
   fontFamilyFallback: kFontFamilyFallback,
-  fontSize: 20,
-  fontWeight: FontWeight.bold,
+  fontSize: 15,
+  letterSpacing: 0,
+  fontWeight: FontWeight.w700,
   color: AppColors.text,
 );
 
-final titleTextStyle = kDefaultTextStyle.copyWith(
-  fontWeight: FontWeight.w500,
+const kCaptionTextStyle = TextStyle(
+  fontFamilyFallback: kFontFamilyFallback,
+  fontSize: 11,
+  letterSpacing: 0,
+  fontWeight: FontWeight.w600,
+  color: AppColors.textMuted,
+);
+
+const kMutedTextStyle = TextStyle(
+  fontFamilyFallback: kFontFamilyFallback,
+  fontSize: 12,
+  letterSpacing: 0,
   color: AppColors.textMuted,
 );

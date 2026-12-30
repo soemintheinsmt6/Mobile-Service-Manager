@@ -42,7 +42,7 @@ class _TrashListScreenState extends ConsumerState<TrashListScreen> {
           Expanded(
             child: ServiceTable(
               items: trashItems,
-              startIndex: notifier.currentPage * notifier.pageSize,
+              showAllColumns: true,
               verticalController: _verticalController,
               emptyState: EmptyState(
                 icon: Icons.delete_outline,

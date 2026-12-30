@@ -11,6 +11,7 @@ import 'package:mobile_service_manager/presentation/providers/object_box_provide
 import 'package:mobile_service_manager/presentation/providers/service_item_provider.dart';
 import 'package:mobile_service_manager/presentation/providers/technician_provider.dart';
 import 'package:mobile_service_manager/core/utils/dialog.dart';
+import 'package:mobile_service_manager/presentation/widgets/icon_tile.dart';
 import 'package:mobile_service_manager/presentation/widgets/info_card.dart';
 import 'package:mobile_service_manager/presentation/widgets/loading_overlay.dart';
 import 'package:mobile_service_manager/presentation/widgets/page_header.dart';
@@ -167,6 +168,7 @@ class _SettingScreenState extends ConsumerState<SettingScreen> {
                           _languageCard(t),
                           _card(
                             icon: Icons.backup_outlined,
+                            color: AppColors.primary,
                             title: t.createBackup,
                             description: t.backupDescription,
                             actions: [
@@ -178,6 +180,7 @@ class _SettingScreenState extends ConsumerState<SettingScreen> {
                           ),
                           _card(
                             icon: Icons.settings_backup_restore,
+                            color: AppColors.orange,
                             title: t.restoreData,
                             description: t.restoreDescription,
                             actions: [
@@ -213,6 +216,7 @@ class _SettingScreenState extends ConsumerState<SettingScreen> {
   Widget _languageCard(AppLocalizations t) {
     return _card(
       icon: Icons.language,
+      color: AppColors.indigo,
       title: t.language,
       actions: [
         SegmentedButton<String>(
@@ -232,28 +236,29 @@ class _SettingScreenState extends ConsumerState<SettingScreen> {
 
   Widget _card({
     required IconData icon,
+    required Color color,
     required String title,
     String? description,
     required List<Widget> actions,
   }) {
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(16),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 14,
           children: [
-            Icon(icon, size: 22, color: AppColors.primary),
+            IconTile(icon: icon, color: color, size: 32),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(title, style: kSectionTextStyle),
                   if (description != null) ...[
-                    const SizedBox(height: 4),
-                    Text(description, style: titleTextStyle),
+                    const SizedBox(height: 2),
+                    Text(description, style: kMutedTextStyle),
                   ],
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 12),
                   Wrap(spacing: 10, runSpacing: 10, children: actions),
                 ],
               ),

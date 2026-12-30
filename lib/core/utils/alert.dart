@@ -89,7 +89,7 @@ class _SlideInMessageState extends State<_SlideInMessage>
               const SizedBox(width: 10),
               Text(
                 widget.message,
-                style: kBodyTextStyle.copyWith(color: Colors.white),
+                style: kDefaultTextStyle.copyWith(color: Colors.white),
               ),
             ],
           ),
@@ -109,7 +109,7 @@ Future<bool?> showDeleteAlert(BuildContext context) {
       title: Text(t.deleteTitle),
       content: Text(t.deleteMessage),
       actions: [
-        TextButton(
+        OutlinedButton(
           onPressed: () => Navigator.pop(context),
           child: Text(t.cancel),
         ),

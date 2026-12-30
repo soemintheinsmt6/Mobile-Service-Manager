@@ -3,24 +3,27 @@ import 'package:mobile_service_manager/l10n/app_localizations.dart';
 
 import '../../core/constants/constants.dart';
 
-/// A title, a body that scrolls when space is short, and a footer that stays
-/// visible. Used for dialogs and the entry form.
+/// The content of a dialog: a title, a body that scrolls when space is short,
+/// and buttons that stay visible.
 class TitledPanel extends StatelessWidget {
   const TitledPanel({
     super.key,
     required this.title,
     required this.child,
-    this.footer,
-    this.showClose = true,
+    this.action,
   });
 
   final String title;
   final Widget child;
-  final Widget? footer;
-  final bool showClose;
+
+  /// The main button, shown beside Cancel. Without one, the dialog gets a
+  /// close button instead.
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+
     return Material(
       type: MaterialType.transparency,
       child: Column(
@@ -28,37 +31,43 @@ class TitledPanel extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Container(
-            // Beside a page, the line below meets the PageHeader's line.
-            height: showClose ? 56 : 67,
+            height: 48,
             padding: const EdgeInsets.only(left: kPagePadding, right: 10),
             child: Row(
               children: [
                 Expanded(child: Text(title, style: kSectionTextStyle)),
-                if (showClose)
+                if (action == null)
                   IconButton(
-                    tooltip: AppLocalizations.of(context)!.close,
-                    iconSize: 20,
+                    tooltip: t.close,
                     onPressed: () => Navigator.pop(context),
                     icon: const Icon(Icons.close),
                   ),
               ],
             ),
           ),
-          const Divider(),
           Flexible(
             child: SingleChildScrollView(
               physics: const ClampingScrollPhysics(),
-              padding: const EdgeInsets.symmetric(
-                  horizontal: kPagePadding, vertical: 12),
+              padding:
+                  const EdgeInsets.fromLTRB(kPagePadding, 2, kPagePadding, 6),
               child: child,
             ),
           ),
-          if (footer != null) ...[
+          if (action != null) ...[
             const Divider(),
             Padding(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: kPagePadding, vertical: 12),
-              child: footer,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                spacing: 8,
+                children: [
+                  OutlinedButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: Text(t.cancel),
+                  ),
+                  action!,
+                ],
+              ),
             ),
           ],
         ],

@@ -3,11 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../constants/app_colors.dart';
 import '../constants/constants.dart';
 
-InputDecoration kTextFieldDecoration({
-  String? hintText,
-  EdgeInsetsGeometry? contentPadding =
-      const EdgeInsets.symmetric(vertical: 11, horizontal: 12),
-}) {
+/// A text field with its own box, for places outside a FormSection.
+InputDecoration kTextFieldDecoration({String? hintText}) {
   OutlineInputBorder border(Color color, [double width = 1]) =>
       OutlineInputBorder(
         borderSide: BorderSide(color: color, width: width),
@@ -16,11 +13,12 @@ InputDecoration kTextFieldDecoration({
 
   return InputDecoration(
     hintText: hintText,
-    contentPadding: contentPadding,
+    contentPadding: const EdgeInsets.symmetric(vertical: 7, horizontal: 9),
     isDense: true,
-    border: border(AppColors.inputBorder),
+    filled: true,
+    fillColor: AppColors.surface,
+    hoverColor: Colors.transparent,
     enabledBorder: border(AppColors.inputBorder),
-    focusedBorder: border(AppColors.primary, 1.5),
-    errorBorder: border(AppColors.danger, 1.5),
+    focusedBorder: border(AppColors.primary, 2),
   );
 }

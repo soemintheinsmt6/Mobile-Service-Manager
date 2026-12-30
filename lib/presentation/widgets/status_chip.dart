@@ -17,38 +17,33 @@ class StatusDot extends StatelessWidget {
       );
 }
 
-class StatusChip extends StatelessWidget {
-  const StatusChip({super.key, required this.status});
+/// A status with its dot, both in the status's colour unless [color] is set.
+class StatusLabel extends StatelessWidget {
+  const StatusLabel({super.key, required this.status, this.color});
 
   /// The stored value, such as `in_progress`.
   final String status;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
-    final color = setColor(status);
+    final color = this.color ?? setColor(status);
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 6,
-        children: [
-          StatusDot(color: color),
-          Flexible(
-            child: Text(
-              localizedStatus(AppLocalizations.of(context)!, status),
-              style: kDefaultTextStyle.copyWith(
-                  fontSize: 11, fontWeight: FontWeight.w500),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 6,
+      children: [
+        StatusDot(color: color),
+        Flexible(
+          child: Text(
+            localizedStatus(AppLocalizations.of(context)!, status),
+            style: kDefaultTextStyle.copyWith(
+                color: color, fontWeight: FontWeight.w500),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

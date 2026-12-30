@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_service_manager/l10n/app_localizations.dart';
 
@@ -6,25 +8,26 @@ import '../../core/constants/constants.dart';
 import '../../data/models/service_item.dart';
 import 'service_tile.dart';
 
-const _minTableWidth = 1240.0;
-
-/// The service list. The header stays in place while the rows scroll, and both
-/// move together when the table is wider than the window.
+/// The service list, under a header that stays in place.
+///
+/// A narrow table leaves out the less important columns. With
+/// [showAllColumns] it scrolls sideways instead, for places without a details
+/// panel to show the rest.
 class ServiceTable extends StatefulWidget {
   const ServiceTable({
     super.key,
     required this.items,
-    required this.startIndex,
     required this.emptyState,
+    this.showAllColumns = false,
+    this.selectedId,
     this.verticalController,
     this.onTap,
   });
 
   final List<ServiceItem> items;
-
-  /// The position of the first item in the whole list.
-  final int startIndex;
   final Widget emptyState;
+  final bool showAllColumns;
+  final int? selectedId;
   final ScrollController? verticalController;
   final ValueChanged<ServiceItem>? onTap;
 
@@ -48,75 +51,70 @@ class _ServiceTableState extends State<ServiceTable> {
     return ColoredBox(
       color: AppColors.surface,
       child: LayoutBuilder(
-        builder: (context, constraints) => Scrollbar(
-          controller: _horizontalController,
-          thumbVisibility: true,
-          child: SingleChildScrollView(
+        builder: (context, constraints) {
+          final width = widget.showAllColumns
+              ? math.max(constraints.maxWidth, ServiceColumn.allColumnsWidth)
+              : constraints.maxWidth;
+          final columns = [
+            for (final column in ServiceColumn.values)
+              if (width >= column.neededWidth) column,
+          ];
+
+          return Scrollbar(
             controller: _horizontalController,
-            scrollDirection: Axis.horizontal,
-            physics: const ClampingScrollPhysics(),
-            child: SizedBox(
-              width: constraints.maxWidth > _minTableWidth
-                  ? constraints.maxWidth
-                  : _minTableWidth,
-              child: Column(
-                children: [
-                  _header(AppLocalizations.of(context)!),
-                  Expanded(
-                    child: ListView.builder(
-                      controller: widget.verticalController,
-                      padding: const EdgeInsets.only(bottom: 20),
-                      itemCount: widget.items.length,
-                      itemBuilder: (context, index) {
-                        final item = widget.items[index];
-                        return ServiceTile(
-                          item: item,
-                          index: widget.startIndex + index,
-                          onTap: widget.onTap == null
-                              ? null
-                              : () => widget.onTap!(item),
-                        );
-                      },
-                    ),
-                  ),
-                ],
+            thumbVisibility: true,
+            child: SingleChildScrollView(
+              controller: _horizontalController,
+              scrollDirection: Axis.horizontal,
+              physics: const ClampingScrollPhysics(),
+              child: SizedBox(
+                width: width,
+                child: Column(
+                  children: [
+                    _header(AppLocalizations.of(context)!, columns),
+                    Expanded(child: _rows(columns)),
+                  ],
+                ),
               ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }
 
-  Widget _header(AppLocalizations t) {
-    final labels = [
-      t.no,
-      t.invoiceId,
-      t.customerName,
-      t.phoneNo,
-      t.model,
-      t.error,
-      t.expense,
-      t.price,
-      t.date,
-      t.status,
-      t.delivery,
-      t.deliveryDate,
-    ];
+  Widget _rows(List<ServiceColumn> columns) {
+    return ListView.builder(
+      controller: widget.verticalController,
+      itemCount: widget.items.length,
+      itemBuilder: (context, index) {
+        final item = widget.items[index];
+        return ServiceTile(
+          item: item,
+          columns: columns,
+          isAlternate: index.isOdd,
+          isSelected: item.id == widget.selectedId,
+          onTap: widget.onTap == null ? null : () => widget.onTap!(item),
+        );
+      },
+    );
+  }
 
-    return Container(
+  Widget _header(AppLocalizations t, List<ServiceColumn> columns) {
+    return DecoratedBox(
       decoration: const BoxDecoration(
         color: AppColors.surfaceMuted,
         border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
       child: ServiceRow(
-        cells: [
-          for (final label in labels)
-            Text(label,
-                style: titleTextStyle.copyWith(fontWeight: FontWeight.bold),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis),
-        ],
+        height: 28,
+        columns: columns,
+        cellOf: (column) => Text(
+          column.label(t),
+          style: kCaptionTextStyle,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
       ),
     );
   }

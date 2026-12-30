@@ -1,4 +1,3 @@
-import 'package:dropdown_textfield/dropdown_textfield.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile_service_manager/core/constants/constants.dart';
@@ -16,8 +15,8 @@ import '../providers/technician_provider.dart';
 import '../../core/utils/date_time_picker.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/page_header.dart';
-import '../widgets/text_fields/custom_date_picker_text_field.dart';
-import '../widgets/text_fields/custom_drop_down_text_field.dart';
+import '../widgets/picker_field.dart';
+import '../widgets/text_fields/labeled_field.dart';
 
 enum DateType { specific, from, to }
 
@@ -29,14 +28,6 @@ class RevenueScreen extends ConsumerStatefulWidget {
 }
 
 class _RevenueScreenState extends ConsumerState<RevenueScreen> {
-  final _brandController = SingleValueDropDownController();
-  final _faultController = SingleValueDropDownController();
-  final _technicianController = SingleValueDropDownController();
-
-  final _dateController = TextEditingController();
-  final _fromDateController = TextEditingController();
-  final _toDateController = TextEditingController();
-
   Brand? _selectedBrand;
   Fault? _selectedFault;
   Technician? _selectedTechnician;
@@ -52,21 +43,9 @@ class _RevenueScreenState extends ConsumerState<RevenueScreen> {
   void initState() {
     super.initState();
 
-    _dateController.text = _selectedDate.toString().formattedDate;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _loadRevenue();
     });
-  }
-
-  @override
-  void dispose() {
-    _brandController.dispose();
-    _faultController.dispose();
-    _technicianController.dispose();
-    _dateController.dispose();
-    _fromDateController.dispose();
-    _toDateController.dispose();
-    super.dispose();
   }
 
   void _setRevenueTitle() {
@@ -113,20 +92,14 @@ class _RevenueScreenState extends ConsumerState<RevenueScreen> {
     );
     if (picked == null || !mounted) return;
 
-    final text = picked.toString().formattedDate;
     setState(() {
       switch (dateType) {
         case DateType.specific:
           _selectedDate = picked;
-          _dateController.text = text;
-
         case DateType.from:
           _fromDate = picked;
-          _fromDateController.text = text;
-
         case DateType.to:
           _toDate = picked;
-          _toDateController.text = text;
       }
     });
   }
@@ -147,7 +120,7 @@ class _RevenueScreenState extends ConsumerState<RevenueScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _filters(t),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 22),
                   if (revenueData == null)
                     EmptyState(
                       icon: Icons.bar_chart_rounded,
@@ -167,11 +140,10 @@ class _RevenueScreenState extends ConsumerState<RevenueScreen> {
   Widget _filters(AppLocalizations t) {
     final isValidToSubmit =
         !_isDateRangeMode || (_fromDate != null && _toDate != null);
-    final dateTypes = [t.issueDate, t.deliveryDate];
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -185,43 +157,37 @@ class _RevenueScreenState extends ConsumerState<RevenueScreen> {
               onSelectionChanged: (selection) =>
                   setState(() => _isDateRangeMode = selection.first),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
             Wrap(
               spacing: 12,
               runSpacing: 12,
               crossAxisAlignment: WrapCrossAlignment.end,
               children: [
                 if (_isDateRangeMode) ...[
-                  _dateField(t.fromDate, _fromDateController,
-                      () => _selectDate(DateType.from, _fromDate)),
-                  _dateField(t.toDate, _toDateController,
-                      () => _selectDate(DateType.to, _toDate)),
+                  _dateField(t.fromDate, DateType.from, _fromDate),
+                  _dateField(t.toDate, DateType.to, _toDate),
                 ] else
-                  _dateField(t.specificDate, _dateController,
-                      () => _selectDate(DateType.specific, _selectedDate)),
+                  _dateField(t.specificDate, DateType.specific, _selectedDate),
                 _filterBox(
-                  const ValueKey('dateType'),
-                  CustomDropDownTextField(
-                    title: t.dateType,
-                    initialValue: dateTypes[0],
-                    enableSearch: false,
-                    padding: EdgeInsets.zero,
-                    dropDownList: [
-                      for (final type in dateTypes)
-                        DropDownValueModel(value: type, name: type),
-                    ],
-                    onChanged: (item) =>
-                        _isIssueDate = item.value == dateTypes[0],
+                  t.dateType,
+                  PickerField<bool>(
+                    options: const [true, false],
+                    value: _isIssueDate,
+                    labelOf: (isIssueDate) =>
+                        isIssueDate ? t.issueDate : t.deliveryDate,
+                    isBoxed: true,
+                    onChanged: (value) =>
+                        setState(() => _isIssueDate = value!),
                   ),
                 ),
                 _itemFilter(t.brand, ref.watch(brandsProvider),
-                    controller: _brandController,
+                    value: _selectedBrand,
                     onChanged: (item) => _selectedBrand = item),
                 _itemFilter(t.error, ref.watch(faultsProvider),
-                    controller: _faultController,
+                    value: _selectedFault,
                     onChanged: (item) => _selectedFault = item),
                 _itemFilter(t.technician, ref.watch(techniciansProvider),
-                    controller: _technicianController,
+                    value: _selectedTechnician,
                     onChanged: (item) => _selectedTechnician = item),
                 FilledButton(
                   onPressed: isValidToSubmit ? _loadRevenue : null,
@@ -235,40 +201,35 @@ class _RevenueScreenState extends ConsumerState<RevenueScreen> {
     );
   }
 
-  /// The [key] keeps a filter's value when the date fields before it change.
-  Widget _filterBox(Key key, Widget child) =>
-      SizedBox(key: key, width: 176, child: child);
+  Widget _filterBox(String title, Widget child) => SizedBox(
+        width: 156,
+        child: LabeledField(title: title, child: child),
+      );
 
-  Widget _dateField(
-      String title, TextEditingController controller, VoidCallback onTap) {
-    return _filterBox(
-      ObjectKey(controller),
-      CustomDatePickerTextField(
-        title: title,
-        controller: controller,
-        padding: EdgeInsets.zero,
-        onTap: onTap,
-      ),
-    );
-  }
+  Widget _dateField(String title, DateType type, DateTime? date) => _filterBox(
+        title,
+        DateField(
+          date: date,
+          isBoxed: true,
+          onPressed: () => _selectDate(type, date),
+        ),
+      );
 
-  Widget _itemFilter<T extends Item>(String title, List<T> items,
-      {required SingleValueDropDownController controller,
-      required ValueChanged<T?> onChanged}) {
-    return _filterBox(
-      ObjectKey(controller),
-      CustomDropDownTextField(
-        title: title,
-        clearOption: true,
-        padding: EdgeInsets.zero,
-        controller: controller,
-        dropDownList: [
-          for (final item in items)
-            DropDownValueModel(value: item, name: item.name),
-        ],
-        onChanged: (item) =>
-            onChanged(item is DropDownValueModel ? item.value as T : null),
-      ),
-    );
-  }
+  Widget _itemFilter<T extends Item>(
+    String title,
+    List<T> items, {
+    required T? value,
+    required ValueChanged<T?> onChanged,
+  }) =>
+      _filterBox(
+        title,
+        PickerField<T>(
+          options: items,
+          value: value,
+          labelOf: (item) => item.name,
+          isClearable: true,
+          isBoxed: true,
+          onChanged: (item) => setState(() => onChanged(item)),
+        ),
+      );
 }
