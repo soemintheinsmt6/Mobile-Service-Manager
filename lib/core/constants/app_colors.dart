@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 class AppColors {
-  /// The accent. Change these two to recolour the whole app.
-  static const Color primary = Color(0xFF0E7C86);
-  static const Color primarySoft = Color(0xFFE2F0F1);
+  /// The accent. To recolour the app, change these two and [sidebarSelected].
+  static const Color primary = Color(0xFF0A66D6);
+  static const Color primarySoft = Color(0xFFE3EEFC);
 
   // Sidebar
   static const Color sidebar = Color(0xFFEFEEF1);
-  static const Color sidebarSelected = Color(0xFFC9DBDE);
+  static const Color sidebarSelected = Color(0xFFCAD9EE);
 
   /// Sidebar and settings icons.
   static const Color indigo = Color(0xFF5E5CE6);
