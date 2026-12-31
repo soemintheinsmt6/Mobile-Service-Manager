@@ -120,7 +120,8 @@ class ServiceTile extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           hoverColor: isSelected ? Colors.transparent : null,
-          child: ServiceRow(height: 36, columns: columns, cellOf: _cell),
+          child: ServiceRow(
+              height: kTableRowHeight, columns: columns, cellOf: _cell),
         ),
       ),
     );

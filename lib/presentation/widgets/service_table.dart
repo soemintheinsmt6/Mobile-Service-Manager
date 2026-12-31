@@ -107,7 +107,7 @@ class _ServiceTableState extends State<ServiceTable> {
         border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
       child: ServiceRow(
-        height: 28,
+        height: 32,
         columns: columns,
         cellOf: (column) => Text(
           column.label(t),

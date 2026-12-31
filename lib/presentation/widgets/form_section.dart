@@ -93,7 +93,7 @@ class _FormRowState extends State<FormRow> {
         behavior: HitTestBehavior.opaque,
         onTap: widget.onTap,
         child: Container(
-          constraints: const BoxConstraints(minHeight: 35),
+          constraints: const BoxConstraints(minHeight: kFormRowHeight),
           padding: const EdgeInsets.only(left: 12, right: 10),
           child: Row(
             spacing: 10,

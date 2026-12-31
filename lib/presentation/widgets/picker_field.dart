@@ -375,7 +375,7 @@ class _MenuState<T extends Object> extends State<_Menu<T>> {
         focusColor: AppColors.primarySoft,
         onTap: () => _pick(option),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
           child: Row(
             spacing: 6,
             children: [

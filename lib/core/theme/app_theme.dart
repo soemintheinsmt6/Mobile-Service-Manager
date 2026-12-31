@@ -31,7 +31,7 @@ ThemeData buildAppTheme() {
   );
   final buttonText =
       withFont(kDefaultTextStyle.copyWith(fontWeight: FontWeight.w500));
-  const buttonPadding = EdgeInsets.symmetric(horizontal: 12);
+  const buttonPadding = EdgeInsets.symmetric(horizontal: 14);
   const buttonSize = Size(0, kControlHeight);
 
   return ThemeData(
@@ -105,8 +105,9 @@ ThemeData buildAppTheme() {
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: SegmentedButton.styleFrom(
-        // It is 40 high at standard density and ignores minimumSize.
-        visualDensity: const VisualDensity(vertical: -3),
+        // It is 40 high at standard density and ignores minimumSize. Each step
+        // of density is 4 pixels, so this makes it kControlHeight.
+        visualDensity: const VisualDensity(vertical: (kControlHeight - 40) / 4),
         padding: buttonPadding,
         shape: buttonShape,
         textStyle: buttonText,
@@ -118,7 +119,7 @@ ThemeData buildAppTheme() {
     ),
     menuButtonTheme: MenuButtonThemeData(
       style: MenuItemButton.styleFrom(
-        minimumSize: const Size(0, 32),
+        minimumSize: const Size(0, 34),
         textStyle: buttonText,
       ),
     ),

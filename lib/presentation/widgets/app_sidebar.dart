@@ -72,7 +72,7 @@ class AppSidebar extends StatelessWidget {
             hoverColor: AppColors.border,
             onTap: () => onSelected(index),
             child: Container(
-              height: 31,
+              height: 34,
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Row(
                 spacing: 9,

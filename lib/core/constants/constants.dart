@@ -7,8 +7,10 @@ const kFontFamilyFallback = ['NotoSansMyanmar'];
 const kRadius = 7.0;
 const kCardRadius = 10.0;
 const kPagePadding = 20.0;
-const kControlHeight = 28.0;
-const kHeaderHeight = 52.0;
+const kControlHeight = 32.0;
+const kTableRowHeight = 42.0;
+const kFormRowHeight = 38.0;
+const kHeaderHeight = 56.0;
 
 const kSidebarWidth = 204.0;
 const kDetailsWidth = 320.0;

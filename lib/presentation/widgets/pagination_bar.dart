@@ -34,7 +34,7 @@ class PaginationBar extends StatelessWidget {
             '${t.ofLabel} ${totalItems.formatted()}';
 
     return Container(
-      height: 34,
+      height: 40,
       padding: const EdgeInsets.only(left: 16, right: 8),
       decoration: const BoxDecoration(
         color: AppColors.surface,
