@@ -71,6 +71,13 @@ class ServiceItemRepository {
     return PagedResult<ServiceItem>(items: items, totalCount: total);
   }
 
+  /// Reads [items] again, in the same order. Leaves out removed ones.
+  List<ServiceItem> refresh(List<ServiceItem> items) =>
+      _objectBox.serviceItemBox
+          .getMany([for (final item in items) item.id])
+          .whereType<ServiceItem>()
+          .toList();
+
   int addServiceItem(ServiceItem item) => _objectBox.insertServiceItem(item);
 
   int updateServiceItem(ServiceItem item) => _objectBox.insertServiceItem(item);

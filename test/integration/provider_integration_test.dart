@@ -103,8 +103,11 @@ class FakeServiceItemRepository implements ServiceItemRepository {
   List<ServiceItem> getTodayServiceItems() => _todayItems;
 
   @override
+  List<ServiceItem> refresh(List<ServiceItem> items) => items;
+
+  @override
   int addServiceItem(ServiceItem item) {
-    item.id = (_todayItems.length + 1);
+    item.id =(_todayItems.length + 1);
     _todayItems = [..._todayItems, item];
     return item.id;
   }

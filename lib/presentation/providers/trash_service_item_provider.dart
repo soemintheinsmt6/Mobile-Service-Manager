@@ -2,11 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile_service_manager/presentation/providers/repository_providers.dart';
 import '../../data/models/service_item.dart';
 import '../../data/repositories/service_item_repository.dart';
+import 'catalogue_changes.dart';
 
 final trashServiceItemProvider =
     StateNotifierProvider<TrashServiceItemsNotifier, List<ServiceItem>>((ref) {
   final repo = ref.watch(serviceItemRepositoryProvider);
-  return TrashServiceItemsNotifier(repo);
+  final notifier = TrashServiceItemsNotifier(repo);
+  listenToCatalogue(ref, notifier.refresh);
+  return notifier;
 });
 
 // Dedicated notifier for trash items
@@ -41,6 +44,9 @@ class TrashServiceItemsNotifier extends StateNotifier<List<ServiceItem>> {
     _totalCount = result.totalCount;
     state = result.items;
   }
+
+  /// Reads the shown services again, keeping the page.
+  void refresh() => state = repository.refresh(state);
 
   Future restoreServiceItem(int id, WidgetRef ref) async {
     if (repository.restoreServiceItem(id)) {

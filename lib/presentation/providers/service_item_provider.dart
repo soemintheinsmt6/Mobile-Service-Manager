@@ -7,11 +7,14 @@ import '../../data/models/fault.dart';
 import '../../data/models/service_item.dart';
 import '../../data/models/technician.dart';
 import '../../data/repositories/service_item_repository.dart';
+import 'catalogue_changes.dart';
 
 final serviceItemsProvider =
     StateNotifierProvider<ServiceItemsNotifier, List<ServiceItem>>((ref) {
   final repo = ref.watch(serviceItemRepositoryProvider);
-  return ServiceItemsNotifier(repo);
+  final notifier = ServiceItemsNotifier(repo);
+  listenToCatalogue(ref, notifier.refresh);
+  return notifier;
 });
 
 class ServiceItemsNotifier extends StateNotifier<List<ServiceItem>> {
@@ -50,6 +53,9 @@ class ServiceItemsNotifier extends StateNotifier<List<ServiceItem>> {
     _totalCount = result.totalCount;
     state = result.items;
   }
+
+  /// Reads the shown services again, keeping the page or the search.
+  void refresh() => state = repository.refresh(state);
 
   Future<void> addServiceItem(ServiceItem item) async {
     final id = repository.addServiceItem(item);
