@@ -34,7 +34,7 @@ class InfoCard extends StatelessWidget {
             spacing: 8,
             children: [
               _link('Facebook', 'assets/facebook.png',
-                  'https://www.facebook.com/soemin.thein.16696'),
+                  'https://www.facebook.com/soemin.thein.mdy'),
               _link('LinkedIn', 'assets/linkedin.png',
                   'https://www.linkedin.com/in/soemin-thein/'),
             ],
