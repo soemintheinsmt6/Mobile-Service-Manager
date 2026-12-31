@@ -25,7 +25,7 @@ Future<DateTime?> showDateTimePicker(
       maxWidth: 350,
       maxHeight: 650,
     ),
-    theme: legacyPickerTheme(context, primary: AppColors.primaryButton),
+    theme: legacyPickerTheme(context, primary: AppColors.primary),
     transitionBuilder: (context, anim1, anim2, child) {
       return FadeTransition(
           opacity: anim1.drive(

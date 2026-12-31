@@ -1,26 +1,40 @@
 import 'package:material_ui/material_ui.dart';
 
 class AppColors {
-  // Navigation Rail
-  static const Color navigationBackground = Color(0xFF2C3E50);
-  static const Color navigationSelectedIcon = Color(0xFF3498DB);
-  static const Color navigationUnselectedIcon = Color(0xFFBDC3C7);
-  static const Color navigationSelectedText = Color(0xFF3498DB);
-  static const Color navigationUnselectedText = Color(0xFFBDC3C7);
+  /// The accent. To recolour the app, change these two and [sidebarSelected].
+  static const Color primary = Color(0xFF0A66D6);
+  static const Color primarySoft = Color(0xFFE3EEFC);
 
-  // Header
-  static const Color headerBackground = Color(0xFFF8F9FA);
-  static const Color headerText = Color(0xFF2C3E50);
+  // Sidebar
+  static const Color sidebar = Color(0xFFEFEEF1);
+  static const Color sidebarSelected = Color(0xFFCAD9EE);
 
-  // List Items
-  static const Color listItemBackground = Colors.white;
-  static const Color listItemText = Color(0xFF2C3E50);
-  static const Color listItemBorder = Color(0xFFECF0F1);
+  /// Sidebar and settings icons.
+  static const Color indigo = Color(0xFF5E5CE6);
+  static const Color orange = Color(0xFFD9730D);
+  static const Color red = Color(0xFFD0392E);
+  static const Color green = Color(0xFF1F8A4C);
+  static const Color grey = Color(0xFF7C7C82);
 
-  // Buttons
-  static const Color primaryButton = Color(0xFF3498DB);
-  static const Color secondaryButton = Color(0xFF95A5A6);
-  static const Color dangerButton = Color(0xFFE74C3C);
+  // Surfaces
+  static const Color background = Color(0xFFF6F6F7);
+  static const Color surface = Colors.white;
+  static const Color surfaceMuted = Color(0xFFFAFAFB);
+  static const Color rowAlternate = Color(0xFFF7F7F9);
+  static const Color hover = Color(0xFFEDEDF0);
+  static const Color segmentTrack = Color(0xFFE6E6EA);
+  static const Color border = Color(0xFFE3E3E6);
+  static const Color inputBorder = Color(0xFFD2D2D7);
 
-  static const Color hintColor = Color(0xFFD1D1D6);
+  // Text
+  static const Color text = Color(0xFF1D1D1F);
+  static const Color textMuted = Color(0xFF6A6A6F);
+  static const Color hintColor = Color(0xFF6E6E73);
+
+  // Status. Also used as text, so dark enough to read on white.
+  static const Color success = Color(0xFF1B7F45);
+  static const Color warning = Color(0xFFA86200);
+  static const Color danger = Color(0xFFC9362B);
+  static const Color info = Color(0xFF3567B8);
+  static const Color neutral = Color(0xFF6E6E73);
 }

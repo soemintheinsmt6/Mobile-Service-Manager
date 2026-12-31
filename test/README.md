@@ -27,7 +27,6 @@ This directory contains comprehensive test cases for the Mobile Service Manager 
 
 ### 📁 Configuration
 - `test_config.dart` - Test configuration and utilities
-- `test_suite.dart` - Comprehensive test suite runner
 
 ## Running Tests
 
@@ -145,7 +144,6 @@ Tests run automatically on:
 ### For New Models
 1. Create `test/models/new_model_test.dart`
 2. Test constructor, serialization, and business logic
-3. Add to test suite
 
 ### For New Repositories
 1. Create `test/repositories/new_repository_test.dart`

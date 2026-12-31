@@ -22,7 +22,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupSuccess => 'Backup created successfully at:';
 
   @override
-  String get bin => 'Bin';
+  String get bin => 'Trash';
 
   @override
   String get brand => 'Brand';
@@ -286,4 +286,128 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profitMargin => 'Profit Margin';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get update => 'Update';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get about => 'About';
+
+  @override
+  String get export => 'Export';
+
+  @override
+  String get exportFailed => 'Export failed';
+
+  @override
+  String get deleteTitle => 'Delete?';
+
+  @override
+  String get deleteMessage => 'Are you sure you want to delete this?';
+
+  @override
+  String get newService => 'New Service';
+
+  @override
+  String get editService => 'Edit Service';
+
+  @override
+  String get customer => 'Customer';
+
+  @override
+  String get device => 'Device';
+
+  @override
+  String get repair => 'Repair';
+
+  @override
+  String get accessories => 'Accessories';
+
+  @override
+  String get previousPage => 'Previous page';
+
+  @override
+  String get nextPage => 'Next page';
+
+  @override
+  String get emptyServices => 'No services today';
+
+  @override
+  String get emptyServicesHint => 'New services you add will appear here.';
+
+  @override
+  String get emptySearch => 'No matching services';
+
+  @override
+  String get emptySearchHint => 'Try changing or resetting the search.';
+
+  @override
+  String get emptyBin => 'The trash is empty';
+
+  @override
+  String get emptyBinHint => 'Deleted services will appear here.';
+
+  @override
+  String serviceRestored(Object invoiceId) {
+    return 'Invoice $invoiceId was restored';
+  }
+
+  @override
+  String servicesRestored(Object count) {
+    return '$count services were restored';
+  }
+
+  @override
+  String get selectAll => 'Select all';
+
+  @override
+  String get emptyCatalog => 'Nothing here yet';
+
+  @override
+  String get contactMe => 'Contact';
+
+  @override
+  String get workshop => 'Workshop';
+
+  @override
+  String get catalogue => 'Catalogue';
+
+  @override
+  String get records => 'Records';
+
+  @override
+  String get searchHint => 'Invoice, name, phone';
+
+  @override
+  String get moreFilters => 'More filters';
+
+  @override
+  String get none => 'None';
+
+  @override
+  String get required => 'Required';
+
+  @override
+  String get optional => 'Optional';
+
+  @override
+  String get payment => 'Payment';
+
+  @override
+  String get discard => 'Discard';
+
+  @override
+  String get discardTitle => 'Discard changes?';
+
+  @override
+  String get discardMessage => 'This service has changes that are not saved.';
 }

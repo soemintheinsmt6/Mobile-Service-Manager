@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+
+permissions:
+  contents: read
+
+# A new push stops the older run of the same branch or pull request.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    # The tests with a real database only run on macOS.
+    runs-on: macos-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze --no-pub
+
+      # Without this library the database tests are skipped, not failed.
+      - name: Install the ObjectBox library
+        run: |
+          flutter build macos --config-only --no-pub
+          test -f macos/Pods/ObjectBox/ObjectBox.xcframework/macos-arm64_x86_64/ObjectBox.framework/ObjectBox
+
+      - name: Run tests
+        run: |
+          mkdir -p screenshots
+          SCREENSHOT_DIR="$PWD/screenshots" flutter test --no-pub --coverage
+
+      - name: Upload coverage and screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            coverage/lcov.info
+            screenshots/
+          if-no-files-found: ignore
+          retention-days: 10

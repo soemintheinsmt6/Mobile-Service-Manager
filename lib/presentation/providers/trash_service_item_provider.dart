@@ -2,11 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile_service_manager/presentation/providers/repository_providers.dart';
 import '../../data/models/service_item.dart';
 import '../../data/repositories/service_item_repository.dart';
+import 'catalogue_changes.dart';
 
 final trashServiceItemProvider =
     StateNotifierProvider<TrashServiceItemsNotifier, List<ServiceItem>>((ref) {
   final repo = ref.watch(serviceItemRepositoryProvider);
-  return TrashServiceItemsNotifier(repo);
+  final notifier = TrashServiceItemsNotifier(repo);
+  listenToCatalogue(ref, notifier.refresh);
+  return notifier;
 });
 
 // Dedicated notifier for trash items
@@ -42,16 +45,17 @@ class TrashServiceItemsNotifier extends StateNotifier<List<ServiceItem>> {
     state = result.items;
   }
 
-  Future restoreServiceItem(int id, WidgetRef ref) async {
-    if (repository.restoreServiceItem(id)) {
-      state = state.where((item) => item.id != id).toList();
+  /// Reads the shown services again, keeping the page.
+  void refresh() => state = repository.refresh(state);
 
-      if (_totalCount > 0) {
-        _totalCount--;
-      }
+  void restoreServiceItems(Set<int> ids, WidgetRef ref) {
+    repository.restoreServiceItems(ids);
 
-      ref.read(trashOperationProvider.notifier).state++;
-    }
+    final left = state.where((item) => !ids.contains(item.id)).toList();
+    _totalCount -= state.length - left.length;
+    state = left;
+
+    ref.read(trashOperationProvider.notifier).state++;
   }
 
   Future permanentlyDelete(int id) async {

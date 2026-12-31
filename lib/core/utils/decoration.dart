@@ -1,32 +1,24 @@
 import 'package:material_ui/material_ui.dart';
 
-InputDecoration kTextFieldDecoration({
-  String? hintText = 'Enter a value',
-  Color borderColor = Colors.grey,
-  double borderRadius = 8.0,
-  EdgeInsetsGeometry? contentPadding =
-      const EdgeInsets.symmetric(vertical: 12, horizontal: 15.0),
-}) {
+import '../constants/app_colors.dart';
+import '../constants/constants.dart';
+
+/// A text field with its own box, for places outside a FormSection.
+InputDecoration kTextFieldDecoration({String? hintText}) {
+  OutlineInputBorder border(Color color, [double width = 1]) =>
+      OutlineInputBorder(
+        borderSide: BorderSide(color: color, width: width),
+        borderRadius: BorderRadius.circular(kRadius),
+      );
+
   return InputDecoration(
     hintText: hintText,
-    contentPadding: contentPadding,
+    contentPadding: const EdgeInsets.symmetric(vertical: 7, horizontal: 9),
     isDense: true,
-    border: OutlineInputBorder(
-      borderRadius: BorderRadius.all(Radius.circular(borderRadius)),
-    ),
-    enabledBorder: OutlineInputBorder(
-      // Use borderColor here
-      borderSide: BorderSide(color: borderColor, width: 1.0),
-      borderRadius: BorderRadius.all(Radius.circular(borderRadius)),
-    ),
-    focusedBorder: OutlineInputBorder(
-      // Use borderColor here
-      borderSide: BorderSide(color: borderColor, width: 2.5),
-      borderRadius: BorderRadius.all(Radius.circular(borderRadius)),
-    ),
-    errorBorder: OutlineInputBorder(
-      borderSide: BorderSide(color: Colors.red.shade900, width: 2.0),
-      borderRadius: BorderRadius.all(Radius.circular(borderRadius)),
-    ),
+    filled: true,
+    fillColor: AppColors.surface,
+    hoverColor: Colors.transparent,
+    enabledBorder: border(AppColors.inputBorder),
+    focusedBorder: border(AppColors.primary, 2),
   );
 }

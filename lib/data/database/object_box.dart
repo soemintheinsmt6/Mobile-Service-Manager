@@ -26,9 +26,16 @@ class ObjectBox {
 
   ByteData get reference => _store.reference;
 
-  static Future<ObjectBox> create() async {
-    final docsDir = await getApplicationDocumentsDirectory();
-    final databaseDir = Directory(p.join(docsDir.path, "objectbox-db"));
+  /// Runs [action] so that either all of its changes are saved or, if it
+  /// throws, none.
+  void runInTransaction(void Function() action) =>
+      _store.runInTransaction(TxMode.write, action);
+
+  /// Opens the app's database, or the one in [directory].
+  static Future<ObjectBox> create({String? directory}) async {
+    final databaseDir = Directory(directory ??
+        p.join(
+            (await getApplicationDocumentsDirectory()).path, "objectbox-db"));
 
     if (!databaseDir.existsSync()) {
       databaseDir.createSync(recursive: true);

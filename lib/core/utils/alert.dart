@@ -1,5 +1,6 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
-import 'package:rflutter_alert/rflutter_alert.dart';
+import 'package:mobile_service_manager/l10n/app_localizations.dart';
 
 import '../constants/app_colors.dart';
 import '../constants/constants.dart';
@@ -11,8 +12,8 @@ void showErrorMessage(BuildContext context, String message) {
   overlayEntry = OverlayEntry(
     builder: (context) {
       return Positioned(
-        top: 50,
-        right: 0,
+        top: 20,
+        right: 20,
         child: _SlideInMessage(
           message: message,
           onDismissed: () => overlayEntry.remove(),
@@ -51,13 +52,14 @@ class _SlideInMessageState extends State<_SlideInMessage>
     );
 
     _offsetAnimation = Tween<Offset>(
-      begin: const Offset(1.0, 0.0),
+      begin: const Offset(1.2, 0.0),
       end: Offset.zero,
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
 
     _controller.forward();
 
-    Future.delayed(const Duration(seconds: 2), () {
+    Future.delayed(const Duration(seconds: 3), () {
+      if (!mounted) return;
       _controller.reverse().then((_) => widget.onDismissed());
     });
   }
@@ -73,20 +75,22 @@ class _SlideInMessageState extends State<_SlideInMessage>
     return SlideTransition(
       position: _offsetAnimation,
       child: Material(
-        elevation: 5,
-        color: Colors.red.shade400,
+        elevation: 6,
+        color: AppColors.danger,
+        borderRadius: BorderRadius.circular(kRadius),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Row(
             children: [
               const Icon(
-                Icons.error_outline_rounded,
+                CupertinoIcons.exclamationmark_triangle_fill,
                 color: Colors.white,
+                size: 20,
               ),
               const SizedBox(width: 10),
               Text(
                 widget.message,
-                style: const TextStyle(color: Colors.white, fontSize: 16),
+                style: kDefaultTextStyle.copyWith(color: Colors.white),
               ),
             ],
           ),
@@ -96,35 +100,26 @@ class _SlideInMessageState extends State<_SlideInMessage>
   }
 }
 
-Future<dynamic> showDeleteAlert(BuildContext context) async {
-  final alertStyle = AlertStyle(
-    isCloseButton: false,
-    titleStyle: kBodyTextStyle.copyWith(fontWeight: FontWeight.w600),
-    descStyle: kDefaultTextStyle,
-  );
+/// Returns true only when the user confirms.
+Future<bool?> showDeleteAlert(BuildContext context) {
+  final t = AppLocalizations.of(context)!;
 
-  final result = await Alert(
+  return showDialog<bool>(
     context: context,
-    style: alertStyle,
-    title: 'Delete!',
-    desc: 'Are you sure want to delete?',
-    buttons: [
-      DialogButton(
-        color: AppColors.primaryButton,
-        onPressed: () => Navigator.pop(context),
-        child: Text('Cancel',
-            style: kDefaultTextStyle.copyWith(color: Colors.white)),
-      ),
-      DialogButton(
-        color: AppColors.dangerButton,
-        onPressed: () {
-          Navigator.pop(context, true);
-        },
-        child: Text('Delete',
-            style: kDefaultTextStyle.copyWith(color: Colors.white)),
-      ),
-    ],
-  ).show();
-
-  return result;
+    builder: (context) => AlertDialog(
+      title: Text(t.deleteTitle),
+      content: Text(t.deleteMessage),
+      actions: [
+        OutlinedButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(t.cancel),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
+          onPressed: () => Navigator.pop(context, true),
+          child: Text(t.delete),
+        ),
+      ],
+    ),
+  );
 }

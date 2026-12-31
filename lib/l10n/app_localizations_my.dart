@@ -286,4 +286,130 @@ class AppLocalizationsMy extends AppLocalizations {
 
   @override
   String get profitMargin => 'အမြတ်အစွန်းရာခိုင်နှုန်း';
+
+  @override
+  String get edit => 'ပြင်မည်';
+
+  @override
+  String get delete => 'ဖျက်မည်';
+
+  @override
+  String get update => 'ပြင်ဆင်မည်';
+
+  @override
+  String get close => 'ပိတ်မည်';
+
+  @override
+  String get about => 'အကြောင်း';
+
+  @override
+  String get export => 'ထုတ်ယူမည်';
+
+  @override
+  String get exportFailed => 'ထုတ်ယူ၍ မရပါ';
+
+  @override
+  String get deleteTitle => 'ဖျက်မလား?';
+
+  @override
+  String get deleteMessage => 'ဖျက်ရန် သေချာပါသလား?';
+
+  @override
+  String get newService => 'စာရင်းအသစ်';
+
+  @override
+  String get editService => 'စာရင်းပြင်ဆင်ရန်';
+
+  @override
+  String get customer => 'ဝယ်သူ';
+
+  @override
+  String get device => 'ဖုန်း';
+
+  @override
+  String get repair => 'ပြုပြင်မှု';
+
+  @override
+  String get accessories => 'ပါဝင်ပစ္စည်းများ';
+
+  @override
+  String get previousPage => 'ရှေ့စာမျက်နှာ';
+
+  @override
+  String get nextPage => 'နောက်စာမျက်နှာ';
+
+  @override
+  String get emptyServices => 'ယနေ့ စာရင်းမရှိသေးပါ';
+
+  @override
+  String get emptyServicesHint => 'စာရင်းအသစ်များကို ဤနေရာတွင် ပြပါမည်။';
+
+  @override
+  String get emptySearch => 'ရှာဖွေမှုနှင့် ကိုက်ညီသော စာရင်းမရှိပါ';
+
+  @override
+  String get emptySearchHint =>
+      'ရှာဖွေမှုကို ပြောင်းပါ သို့မဟုတ် ပြန်လည်စတင်ပါ။';
+
+  @override
+  String get emptyBin => 'အမှိုက်ပုံးတွင် ဘာမှမရှိပါ';
+
+  @override
+  String get emptyBinHint => 'ဖျက်ထားသော စာရင်းများကို ဤနေရာတွင် ပြပါမည်။';
+
+  @override
+  String serviceRestored(Object invoiceId) {
+    return 'ပြေစာနံပါတ် $invoiceId ကို ပြန်လည်ရယူပြီးပါပြီ';
+  }
+
+  @override
+  String servicesRestored(Object count) {
+    return 'စာရင်း $count ခုကို ပြန်လည်ရယူပြီးပါပြီ';
+  }
+
+  @override
+  String get selectAll => 'အားလုံးရွေးမည်';
+
+  @override
+  String get emptyCatalog => 'ဘာမှမရှိသေးပါ';
+
+  @override
+  String get contactMe => 'ဆက်သွယ်ရန်';
+
+  @override
+  String get workshop => 'ဆိုင်';
+
+  @override
+  String get catalogue => 'အမျိုးအစားများ';
+
+  @override
+  String get records => 'မှတ်တမ်းများ';
+
+  @override
+  String get searchHint => 'ပြေစာ၊ အမည်၊ ဖုန်း';
+
+  @override
+  String get moreFilters => 'အသေးစိတ်ရှာဖွေမည်';
+
+  @override
+  String get none => 'မရွေးပါ';
+
+  @override
+  String get required => 'ဖြည့်ရန်လိုသည်';
+
+  @override
+  String get optional => 'မဖြည့်လည်းရသည်';
+
+  @override
+  String get payment => 'ငွေပေးချေမှု';
+
+  @override
+  String get discard => 'မသိမ်းတော့ပါ';
+
+  @override
+  String get discardTitle => 'ပြင်ဆင်ချက်များကို မသိမ်းတော့ဘူးလား?';
+
+  @override
+  String get discardMessage =>
+      'ဤစာရင်းတွင် မသိမ်းရသေးသော ပြင်ဆင်ချက်များ ရှိသည်။';
 }

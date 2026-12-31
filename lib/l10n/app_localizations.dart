@@ -122,7 +122,7 @@ abstract class AppLocalizations {
   /// No description provided for @bin.
   ///
   /// In en, this message translates to:
-  /// **'Bin'**
+  /// **'Trash'**
   String get bin;
 
   /// No description provided for @brand.
@@ -640,6 +640,246 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Profit Margin'**
   String get profitMargin;
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @update.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get update;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @about.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get about;
+
+  /// No description provided for @export.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get export;
+
+  /// No description provided for @exportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Export failed'**
+  String get exportFailed;
+
+  /// No description provided for @deleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete?'**
+  String get deleteTitle;
+
+  /// No description provided for @deleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this?'**
+  String get deleteMessage;
+
+  /// No description provided for @newService.
+  ///
+  /// In en, this message translates to:
+  /// **'New Service'**
+  String get newService;
+
+  /// No description provided for @editService.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Service'**
+  String get editService;
+
+  /// No description provided for @customer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get customer;
+
+  /// No description provided for @device.
+  ///
+  /// In en, this message translates to:
+  /// **'Device'**
+  String get device;
+
+  /// No description provided for @repair.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair'**
+  String get repair;
+
+  /// No description provided for @accessories.
+  ///
+  /// In en, this message translates to:
+  /// **'Accessories'**
+  String get accessories;
+
+  /// No description provided for @previousPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get previousPage;
+
+  /// No description provided for @nextPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get nextPage;
+
+  /// No description provided for @emptyServices.
+  ///
+  /// In en, this message translates to:
+  /// **'No services today'**
+  String get emptyServices;
+
+  /// No description provided for @emptyServicesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'New services you add will appear here.'**
+  String get emptyServicesHint;
+
+  /// No description provided for @emptySearch.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching services'**
+  String get emptySearch;
+
+  /// No description provided for @emptySearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Try changing or resetting the search.'**
+  String get emptySearchHint;
+
+  /// No description provided for @emptyBin.
+  ///
+  /// In en, this message translates to:
+  /// **'The trash is empty'**
+  String get emptyBin;
+
+  /// No description provided for @emptyBinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted services will appear here.'**
+  String get emptyBinHint;
+
+  /// No description provided for @serviceRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice {invoiceId} was restored'**
+  String serviceRestored(Object invoiceId);
+
+  /// No description provided for @servicesRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} services were restored'**
+  String servicesRestored(Object count);
+
+  /// No description provided for @selectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get selectAll;
+
+  /// No description provided for @emptyCatalog.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet'**
+  String get emptyCatalog;
+
+  /// No description provided for @contactMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get contactMe;
+
+  /// No description provided for @workshop.
+  ///
+  /// In en, this message translates to:
+  /// **'Workshop'**
+  String get workshop;
+
+  /// No description provided for @catalogue.
+  ///
+  /// In en, this message translates to:
+  /// **'Catalogue'**
+  String get catalogue;
+
+  /// No description provided for @records.
+  ///
+  /// In en, this message translates to:
+  /// **'Records'**
+  String get records;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice, name, phone'**
+  String get searchHint;
+
+  /// No description provided for @moreFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'More filters'**
+  String get moreFilters;
+
+  /// No description provided for @none.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get none;
+
+  /// No description provided for @required.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get required;
+
+  /// No description provided for @optional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get optional;
+
+  /// No description provided for @payment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get payment;
+
+  /// No description provided for @discard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discard;
+
+  /// No description provided for @discardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes?'**
+  String get discardTitle;
+
+  /// No description provided for @discardMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This service has changes that are not saved.'**
+  String get discardMessage;
 }
 
 class _AppLocalizationsDelegate

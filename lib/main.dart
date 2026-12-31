@@ -1,12 +1,12 @@
 import 'dart:io';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:firebase_core/firebase_core.dart';
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:mobile_service_manager/l10n/app_localizations.dart';
 import 'package:mobile_service_manager/presentation/providers/locale_provider.dart';
 import 'package:mobile_service_manager/presentation/providers/object_box_provider.dart';
+import 'package:mobile_service_manager/presentation/providers/unsaved_changes_provider.dart';
 import 'package:mobile_service_manager/presentation/screens/brand_list_screen.dart';
 import 'package:mobile_service_manager/presentation/screens/fault_list_screen.dart';
 import 'package:mobile_service_manager/presentation/screens/revenue_screen.dart';
@@ -14,9 +14,11 @@ import 'package:mobile_service_manager/presentation/screens/service_item_list_sc
 import 'package:mobile_service_manager/presentation/screens/setting_screen.dart';
 import 'package:mobile_service_manager/presentation/screens/technician_list_screen.dart';
 import 'package:mobile_service_manager/presentation/screens/trash_list_screen.dart';
+import 'package:mobile_service_manager/presentation/widgets/app_sidebar.dart';
 import 'package:mobile_service_manager/presentation/widgets/legacy_packages.dart';
 import 'package:window_size/window_size.dart';
 import 'core/constants/app_colors.dart';
+import 'core/theme/app_theme.dart';
 import 'data/database/object_box.dart';
 import 'firebase_options.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
@@ -81,16 +83,7 @@ class MyApp extends ConsumerWidget {
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      theme: ThemeData(
-          visualDensity: VisualDensity.adaptivePlatformDensity,
-          useMaterial3: true,
-          colorSchemeSeed: Colors.white,
-          textTheme:
-              GoogleFonts.montserratTextTheme(Theme.of(context).textTheme),
-          inputDecorationTheme: const InputDecorationTheme(
-            labelStyle: TextStyle(color: Colors.black),
-            hintStyle: TextStyle(color: AppColors.hintColor),
-          )),
+      theme: buildAppTheme(),
       home: const MainScreen(),
     );
   }
@@ -116,7 +109,10 @@ class _MainScreenState extends ConsumerState<MainScreen> {
     SettingScreen()
   ];
 
-  void _onItemTapped(int index) {
+  Future<void> _onItemTapped(int index) async {
+    if (index == _selectedIndex) return;
+    if (!await confirmDiscardChanges(context, ref) || !mounted) return;
+
     setState(() {
       _selectedIndex = index;
     });
@@ -126,47 +122,66 @@ class _MainScreenState extends ConsumerState<MainScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    final navLabels = [
-      t?.list ?? 'List',
-      t?.brand ?? 'Brand',
-      t?.technician ?? 'Technician',
-      t?.error ?? 'Error',
-      t?.bin ?? 'Bin',
-      t?.revenue ?? 'Revenue',
-      t?.setting ?? 'Setting',
-    ];
+    final t = AppLocalizations.of(context)!;
 
     return Scaffold(
-      backgroundColor: Colors.white,
       body: Row(
         children: [
-          NavigationRail(
+          AppSidebar(
             selectedIndex: _selectedIndex,
-            onDestinationSelected: _onItemTapped,
-            labelType: NavigationRailLabelType.all,
-            backgroundColor: AppColors.navigationBackground,
-            selectedLabelTextStyle: GoogleFonts.montserrat(
-              color: Colors.white,
-              fontWeight: FontWeight.w500,
-            ),
-            unselectedLabelTextStyle: GoogleFonts.montserrat(
-              color: AppColors.navigationUnselectedText,
-            ),
-            destinations: [
-              _navigationItem(
-                  icon: CupertinoIcons.square_list, text: navLabels[0]),
-              _navigationItem(
-                  icon: Icons.phone_android_rounded, text: navLabels[1]),
-              _navigationItem(icon: Icons.engineering, text: navLabels[2]),
-              _navigationItem(
-                  icon: Icons.error_outline_rounded, text: navLabels[3]),
-              _navigationItem(
-                  icon: CupertinoIcons.archivebox, text: navLabels[4]),
-              _navigationItem(
-                  icon: CupertinoIcons.money_dollar_circle, text: navLabels[5]),
-              _navigationItem(
-                  icon: CupertinoIcons.settings, text: navLabels[6]),
+            onSelected: _onItemTapped,
+            // In the order of _screens.
+            groups: [
+              (
+                title: t.workshop,
+                items: [
+                  (
+                    icon: CupertinoIcons.doc_text,
+                    color: AppColors.primary,
+                    label: t.serviceList,
+                  ),
+                ],
+              ),
+              (
+                title: t.catalogue,
+                items: [
+                  (
+                    icon: CupertinoIcons.tag,
+                    color: AppColors.indigo,
+                    label: t.brand,
+                  ),
+                  (
+                    icon: CupertinoIcons.person,
+                    color: AppColors.orange,
+                    label: t.technician,
+                  ),
+                  (
+                    icon: CupertinoIcons.exclamationmark_triangle,
+                    color: AppColors.red,
+                    label: t.error,
+                  ),
+                ],
+              ),
+              (
+                title: t.records,
+                items: [
+                  (
+                    icon: CupertinoIcons.trash,
+                    color: AppColors.grey,
+                    label: t.bin,
+                  ),
+                  (
+                    icon: CupertinoIcons.chart_bar,
+                    color: AppColors.green,
+                    label: t.revenue,
+                  ),
+                  (
+                    icon: CupertinoIcons.gear_alt,
+                    color: AppColors.grey,
+                    label: t.setting,
+                  ),
+                ],
+              ),
             ],
           ),
 
@@ -176,15 +191,6 @@ class _MainScreenState extends ConsumerState<MainScreen> {
           ),
         ],
       ),
-    );
-  }
-
-  NavigationRailDestination _navigationItem(
-      {required IconData icon, required String text}) {
-    return NavigationRailDestination(
-      icon: Icon(icon, color: AppColors.navigationUnselectedIcon),
-      selectedIcon: Icon(icon, color: AppColors.navigationSelectedIcon),
-      label: Text(text),
     );
   }
 }

@@ -5,6 +5,9 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../l10n/app_localizations.dart';
+import '../constants/app_colors.dart';
+
 class AlwaysDisabledFocusNode extends FocusNode {
   @override
   bool get hasFocus => false;
@@ -17,19 +20,33 @@ Color setColor(String status) {
   switch (status) {
     case 'in_progress':
     case 'In Progress':
+      return AppColors.warning;
+
     case 'in_store':
     case 'In Store':
-      return Colors.grey.shade200;
+      return AppColors.info;
 
     case 'return':
-      return Colors.red.shade300;
+      return AppColors.danger;
 
     case 'done':
     case 'delivered':
-      return Colors.lightGreen.shade300;
+      return AppColors.success;
   }
-  return Colors.grey.shade500;
+  return AppColors.neutral;
 }
+
+/// The label for a stored status or its English name, in the app's language.
+String localizedStatus(AppLocalizations t, String status) =>
+    switch (store(status)) {
+      'in_progress' => t.inProgress,
+      'done' => t.done,
+      'return' => t.returnStatus,
+      'free' => t.free,
+      'in_store' => t.inStore,
+      'delivered' => t.delivered,
+      _ => status,
+    };
 
 String translate(String status) {
   switch (status) {
