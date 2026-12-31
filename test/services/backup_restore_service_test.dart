@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,46 +10,8 @@ import 'package:mobile_service_manager/data/models/service_item.dart';
 import 'package:mobile_service_manager/data/models/technician.dart';
 import 'package:mobile_service_manager/data/services/backup_restore_service.dart';
 
+import '../helpers/fake_file_picker.dart';
 import '../helpers/test_object_box.dart';
-
-/// Picks [path] for every dialog. Null cancels it.
-class _FakeFilePicker extends FilePicker {
-  _FakeFilePicker(this.path);
-
-  final String? path;
-
-  @override
-  Future<FilePickerResult?> pickFiles({
-    String? dialogTitle,
-    String? initialDirectory,
-    FileType type = FileType.any,
-    List<String>? allowedExtensions,
-    Function(FilePickerStatus)? onFileLoading,
-    bool allowCompression = true,
-    int compressionQuality = 30,
-    bool allowMultiple = false,
-    bool withData = false,
-    bool withReadStream = false,
-    bool lockParentWindow = false,
-    bool readSequential = false,
-  }) async =>
-      path == null
-          ? null
-          : FilePickerResult(
-              [PlatformFile(name: 'backup.json', size: 1, path: path)]);
-
-  @override
-  Future<String?> saveFile({
-    String? dialogTitle,
-    String? fileName,
-    String? initialDirectory,
-    FileType type = FileType.any,
-    List<String>? allowedExtensions,
-    Uint8List? bytes,
-    bool lockParentWindow = false,
-  }) async =>
-      path;
-}
 
 void main() {
   group('BackupRestoreService', () {
@@ -285,12 +246,12 @@ void main() {
       addService(box, 1, 'မောင်မောင်');
 
       // Without the extension, which is added.
-      FilePicker.platform = _FakeFilePicker('${folder.path}/backup');
+      FilePicker.platform = FakeFilePicker('${folder.path}/backup');
       final path = await service.createBackup();
       expect(path, '${folder.path}/backup.json');
 
       addService(box, 2, 'Added later');
-      FilePicker.platform = _FakeFilePicker(path);
+      FilePicker.platform = FakeFilePicker(path);
       final progress = <String>[];
       expect(await service.restoreFromBackup(onProgress: progress.add), isTrue);
       expect(customers(box), ['မောင်မောင်']);
@@ -299,7 +260,7 @@ void main() {
 
     test('cancelling the file dialog changes nothing', () async {
       addService(box, 1, 'Local');
-      FilePicker.platform = _FakeFilePicker(null);
+      FilePicker.platform = FakeFilePicker(null);
 
       expect(await service.createBackup(), isNull);
       expect(await service.restoreFromBackup(), isFalse);
