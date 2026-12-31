@@ -24,7 +24,7 @@ The interface is available in English and Burmese.
 
 **Data**
 - Lists of brands, technicians and errors
-- Deleted services are kept in Trash
+- Deleted services are kept in Trash and can be restored
 - Backup to a file, and restore by merging with or replacing the current data
 
 ## Getting Started

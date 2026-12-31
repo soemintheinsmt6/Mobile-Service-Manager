@@ -357,6 +357,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emptyBinHint => 'Deleted services will appear here.';
 
   @override
+  String serviceRestored(Object invoiceId) {
+    return 'Invoice $invoiceId was restored';
+  }
+
+  @override
   String get emptyCatalog => 'Nothing here yet';
 
   @override

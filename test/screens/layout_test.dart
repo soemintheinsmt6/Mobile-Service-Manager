@@ -300,6 +300,14 @@ void main() {
         await check(tester, 'results_$suffix');
       });
 
+      _testApp('the trash fits at $suffix with a selected service',
+          (tester) async {
+        await pumpScreen(tester, const TrashListScreen(),
+            size: size, locale: locale);
+        await tap(tester, find.text('1042'));
+        await check(tester, 'bin_selected_$suffix');
+      });
+
       _testApp('the about dialog fits at $suffix', (tester) async {
         await pumpScreen(tester, const SettingScreen(),
             size: size, locale: locale);

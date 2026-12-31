@@ -114,6 +114,7 @@
   "emptySearchHint": "Try changing or resetting the search.",
   "emptyBin": "The trash is empty",
   "emptyBinHint": "Deleted services will appear here.",
+  "serviceRestored": "Invoice {invoiceId} was restored",
   "emptyCatalog": "Nothing here yet",
   "contactMe": "Contact",
   "workshop": "Workshop",

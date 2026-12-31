@@ -779,6 +779,12 @@ abstract class AppLocalizations {
   /// **'Deleted services will appear here.'**
   String get emptyBinHint;
 
+  /// No description provided for @serviceRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice {invoiceId} was restored'**
+  String serviceRestored(Object invoiceId);
+
   /// No description provided for @emptyCatalog.
   ///
   /// In en, this message translates to:

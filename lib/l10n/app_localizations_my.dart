@@ -358,6 +358,11 @@ class AppLocalizationsMy extends AppLocalizations {
   String get emptyBinHint => 'ဖျက်ထားသော စာရင်းများကို ဤနေရာတွင် ပြပါမည်။';
 
   @override
+  String serviceRestored(Object invoiceId) {
+    return 'ပြေစာနံပါတ် $invoiceId ကို ပြန်လည်ရယူပြီးပါပြီ';
+  }
+
+  @override
   String get emptyCatalog => 'ဘာမှမရှိသေးပါ';
 
   @override
