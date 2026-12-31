@@ -11,6 +11,7 @@ import 'package:mobile_service_manager/presentation/providers/locale_provider.da
 import 'package:mobile_service_manager/presentation/providers/object_box_provider.dart';
 import 'package:mobile_service_manager/presentation/providers/service_item_provider.dart';
 import 'package:mobile_service_manager/presentation/providers/technician_provider.dart';
+import 'package:mobile_service_manager/presentation/providers/trash_service_item_provider.dart';
 import 'package:mobile_service_manager/core/utils/dialog.dart';
 import 'package:mobile_service_manager/presentation/widgets/icon_tile.dart';
 import 'package:mobile_service_manager/presentation/widgets/info_card.dart';
@@ -125,6 +126,7 @@ class _SettingScreenState extends ConsumerState<SettingScreen> {
     ref.read(faultsProvider.notifier).loadFaults();
     ref.read(techniciansProvider.notifier).loadTechnicians();
     ref.read(serviceItemsProvider.notifier).loadServiceItems();
+    ref.read(trashServiceItemProvider.notifier).loadTrashItems();
   }
 
   @override
