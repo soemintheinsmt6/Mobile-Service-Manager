@@ -361,7 +361,7 @@ class AppLocalizationsMy extends AppLocalizations {
   String get emptyCatalog => 'ဘာမှမရှိသေးပါ';
 
   @override
-  String get contactMe => 'ဆက်သွယ်ရန်:';
+  String get contactMe => 'ဆက်သွယ်ရန်';
 
   @override
   String get workshop => 'ဆိုင်';

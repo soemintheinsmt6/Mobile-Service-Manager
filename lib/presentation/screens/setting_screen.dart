@@ -152,7 +152,7 @@ class _SettingScreenState extends ConsumerState<SettingScreen> {
                 actions: [
                   OutlinedButton.icon(
                     onPressed: () => showCustomDialog(context,
-                        width: 380, child: const InfoCard()),
+                        width: 340, child: const InfoCard()),
                     icon: const Icon(CupertinoIcons.info_circle, size: 18),
                     label: Text(t.about),
                   ),

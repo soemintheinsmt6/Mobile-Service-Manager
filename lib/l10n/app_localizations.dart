@@ -788,7 +788,7 @@ abstract class AppLocalizations {
   /// No description provided for @contactMe.
   ///
   /// In en, this message translates to:
-  /// **'You can reach me on:'**
+  /// **'Contact'**
   String get contactMe;
 
   /// No description provided for @workshop.

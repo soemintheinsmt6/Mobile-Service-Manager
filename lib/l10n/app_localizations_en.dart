@@ -360,7 +360,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emptyCatalog => 'Nothing here yet';
 
   @override
-  String get contactMe => 'You can reach me on:';
+  String get contactMe => 'Contact';
 
   @override
   String get workshop => 'Workshop';
