@@ -2,10 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile_service_manager/core/constants/constants.dart';
 import 'package:mobile_service_manager/data/models/revenue.dart';
 import 'package:mobile_service_manager/core/utils/extension.dart';
-import 'package:mobile_service_manager/core/utils/utils.dart';
 import 'package:mobile_service_manager/l10n/app_localizations.dart';
 import '../../core/constants/app_colors.dart';
-import 'status_chip.dart';
+import 'status_breakdown.dart';
 
 /// The totals for the chosen dates: money first, then the status counts.
 class RevenueCard extends StatelessWidget {
@@ -41,18 +40,27 @@ class RevenueCard extends StatelessWidget {
           _moneyTile(t.totalExpense, revenue.expenseTotal),
         ]),
         const SizedBox(height: 14),
-        _equalHeightRow([
-          _countCard(t, t.serviceStatus, {
-            'done': revenue.doneCount,
-            'in_progress': revenue.inProgressCount,
-            'return': revenue.returnCount,
-            'free': revenue.freeCount,
-          }),
-          _countCard(t, t.deliveryStatus, {
-            'in_store': revenue.inStoreCount,
-            'delivered': revenue.deliveredCount,
-          }),
-        ]),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final cards = [
+              StatusBreakdown(title: t.serviceStatus, counts: {
+                'done': revenue.doneCount,
+                'in_progress': revenue.inProgressCount,
+                'return': revenue.returnCount,
+                'free': revenue.freeCount,
+              }),
+              StatusBreakdown(title: t.deliveryStatus, counts: {
+                'in_store': revenue.inStoreCount,
+                'delivered': revenue.deliveredCount,
+              }),
+            ];
+
+            // Side by side, the status names need this much room.
+            return constraints.maxWidth >= 860
+                ? _equalHeightRow(cards)
+                : Column(spacing: 14, children: cards);
+          },
+        ),
       ],
     );
   }
@@ -90,39 +98,6 @@ class RevenueCard extends StatelessWidget {
               const SizedBox(height: 2),
               Text(note, style: kMutedTextStyle),
             ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _countCard(AppLocalizations t, String title, Map<String, int> counts) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title,
-                style: kDefaultTextStyle.copyWith(fontWeight: FontWeight.w600)),
-            const SizedBox(height: 8),
-            for (final MapEntry(key: status, value: count) in counts.entries)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Row(
-                  spacing: 10,
-                  children: [
-                    StatusDot(color: setColor(status)),
-                    Expanded(
-                      child: Text(localizedStatus(t, status),
-                          style: kDefaultTextStyle),
-                    ),
-                    Text(count.formatted(),
-                        style: kDefaultTextStyle.copyWith(
-                            fontWeight: FontWeight.bold)),
-                  ],
-                ),
-              ),
           ],
         ),
       ),

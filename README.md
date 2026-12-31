@@ -122,6 +122,7 @@ lib/
 │       ├── service_fields.dart            # Fields of a service
 │       ├── service_table.dart             # Service item table
 │       ├── service_tile.dart              # Service item row
+│       ├── status_breakdown.dart          # Status counts with a bar
 │       ├── status_chip.dart               # Status label
 │       └── titled_panel.dart              # Dialog frame
 │
