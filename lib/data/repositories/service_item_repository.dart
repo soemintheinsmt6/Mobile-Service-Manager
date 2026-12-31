@@ -208,19 +208,15 @@ class ServiceItemRepository {
       }).toList();
     }
 
-    results.sort((a, b) {
-      DateTime dateA = DateTime.parse(a.issueDate);
-      DateTime dateB = DateTime.parse(b.issueDate);
-
-      int dateCompare = dateA.compareTo(dateB);
-      if (dateCompare != 0) {
-        return dateCompare;
-      } else {
-        return a.invoiceId
-            .compareTo(b.invoiceId); // sort by invoiceID if dates are equal
-      }
+    // Parse each date once: sorting compares every item many times.
+    final dated = [
+      for (final item in results) (DateTime.parse(item.issueDate), item)
+    ];
+    dated.sort((a, b) {
+      final byDate = a.$1.compareTo(b.$1);
+      return byDate != 0 ? byDate : a.$2.invoiceId.compareTo(b.$2.invoiceId);
     });
 
-    return results;
+    return [for (final (_, item) in dated) item];
   }
 }
