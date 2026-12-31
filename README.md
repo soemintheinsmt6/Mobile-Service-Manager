@@ -152,7 +152,6 @@ lib/
 - firebase_analytics: ^11.3.6     # Analytics
 - pdf: ^3.11.3                   # PDF generation
 - excel: ^4.0.6                  # Excel export
-- google_fonts: ^6.2.1           # Typography
 ```
 
 ## 🚀 Features
