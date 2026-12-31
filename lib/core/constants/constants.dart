@@ -13,11 +13,11 @@ const kFormRowHeight = 38.0;
 const kHeaderHeight = 56.0;
 
 const kSidebarWidth = 204.0;
-const kDetailsWidth = 320.0;
+const kDetailsWidth = 360.0;
 
 /// Below this content width the details cover the table instead of
 /// sitting beside it.
-const kDetailsBreakpoint = 900.0;
+const kDetailsBreakpoint = 940.0;
 
 // These leave out the font family, so text uses the system font that
 // buildAppTheme picks.
