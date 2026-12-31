@@ -22,7 +22,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupSuccess => 'Backup created successfully at:';
 
   @override
-  String get bin => 'Bin';
+  String get bin => 'Trash';
 
   @override
   String get brand => 'Brand';
@@ -351,7 +351,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emptySearchHint => 'Try changing or resetting the search.';
 
   @override
-  String get emptyBin => 'The bin is empty';
+  String get emptyBin => 'The trash is empty';
 
   @override
   String get emptyBinHint => 'Deleted services will appear here.';

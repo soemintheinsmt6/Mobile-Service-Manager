@@ -122,7 +122,7 @@ abstract class AppLocalizations {
   /// No description provided for @bin.
   ///
   /// In en, this message translates to:
-  /// **'Bin'**
+  /// **'Trash'**
   String get bin;
 
   /// No description provided for @brand.
@@ -770,7 +770,7 @@ abstract class AppLocalizations {
   /// No description provided for @emptyBin.
   ///
   /// In en, this message translates to:
-  /// **'The bin is empty'**
+  /// **'The trash is empty'**
   String get emptyBin;
 
   /// No description provided for @emptyBinHint.
