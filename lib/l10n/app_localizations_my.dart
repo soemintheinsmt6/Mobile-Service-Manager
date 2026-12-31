@@ -363,6 +363,14 @@ class AppLocalizationsMy extends AppLocalizations {
   }
 
   @override
+  String servicesRestored(Object count) {
+    return 'စာရင်း $count ခုကို ပြန်လည်ရယူပြီးပါပြီ';
+  }
+
+  @override
+  String get selectAll => 'အားလုံးရွေးမည်';
+
+  @override
   String get emptyCatalog => 'ဘာမှမရှိသေးပါ';
 
   @override

@@ -362,6 +362,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String servicesRestored(Object count) {
+    return '$count services were restored';
+  }
+
+  @override
+  String get selectAll => 'Select all';
+
+  @override
   String get emptyCatalog => 'Nothing here yet';
 
   @override

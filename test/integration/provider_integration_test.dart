@@ -136,6 +136,9 @@ class FakeServiceItemRepository implements ServiceItemRepository {
   }
 
   @override
+  void restoreServiceItems(Iterable<int> ids) => ids.forEach(restoreServiceItem);
+
+  @override
   bool restoreServiceItem(int id) {
     final idx = _trashItems.indexWhere((e) => e.id == id);
     if (idx < 0) return false;

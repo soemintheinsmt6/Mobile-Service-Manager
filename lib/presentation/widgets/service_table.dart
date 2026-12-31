@@ -20,9 +20,16 @@ class ServiceTable extends StatefulWidget {
     required this.emptyState,
     this.showAllColumns = false,
     this.selectedId,
+    this.checkedIds,
+    this.onCheckAll,
     this.verticalController,
     this.onTap,
   });
+
+  /// The ticked services, or null for a table without checkboxes. Clicking a
+  /// checkbox runs [onTap], and the one in the header [onCheckAll].
+  final Set<int>? checkedIds;
+  final ValueChanged<bool>? onCheckAll;
 
   final List<ServiceItem> items;
   final Widget emptyState;
@@ -94,9 +101,25 @@ class _ServiceTableState extends State<ServiceTable> {
           columns: columns,
           isAlternate: index.isOdd,
           isSelected: item.id == widget.selectedId,
+          isChecked: widget.checkedIds?.contains(item.id),
           onTap: widget.onTap == null ? null : () => widget.onTap!(item),
         );
       },
+    );
+  }
+
+  Widget _checkAll(AppLocalizations t) {
+    final count = widget.checkedIds!.length;
+    final isAll = count == widget.items.length;
+
+    return Tooltip(
+      message: t.selectAll,
+      child: Checkbox(
+        tristate: true,
+        // Null shows a dash: some are ticked.
+        value: isAll ? true : (count == 0 ? false : null),
+        onChanged: (_) => widget.onCheckAll?.call(!isAll),
+      ),
     );
   }
 
@@ -109,6 +132,7 @@ class _ServiceTableState extends State<ServiceTable> {
       child: ServiceRow(
         height: 32,
         columns: columns,
+        checkbox: widget.checkedIds == null ? null : _checkAll(t),
         cellOf: (column) => Text(
           column.label(t),
           style: kCaptionTextStyle,

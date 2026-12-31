@@ -115,6 +115,8 @@
   "emptyBin": "The trash is empty",
   "emptyBinHint": "Deleted services will appear here.",
   "serviceRestored": "Invoice {invoiceId} was restored",
+  "servicesRestored": "{count} services were restored",
+  "selectAll": "Select all",
   "emptyCatalog": "Nothing here yet",
   "contactMe": "Contact",
   "workshop": "Workshop",

@@ -785,6 +785,18 @@ abstract class AppLocalizations {
   /// **'Invoice {invoiceId} was restored'**
   String serviceRestored(Object invoiceId);
 
+  /// No description provided for @servicesRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} services were restored'**
+  String servicesRestored(Object count);
+
+  /// No description provided for @selectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get selectAll;
+
   /// No description provided for @emptyCatalog.
   ///
   /// In en, this message translates to:

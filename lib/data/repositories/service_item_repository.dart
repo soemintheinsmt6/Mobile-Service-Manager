@@ -109,6 +109,10 @@ class ServiceItemRepository {
     return false;
   }
 
+  /// Restores all of these or, if something goes wrong, none.
+  void restoreServiceItems(Iterable<int> ids) =>
+      _objectBox.runInTransaction(() => ids.forEach(restoreServiceItem));
+
   List<ServiceItem> searchServiceItems({
     String? invoiceId,
     String? customerName,

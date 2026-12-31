@@ -60,8 +60,11 @@ class ServiceRow extends StatelessWidget {
     required this.height,
     required this.columns,
     required this.cellOf,
+    this.checkbox,
   });
 
+  /// Before the first column, in tables where rows can be ticked.
+  final Widget? checkbox;
   final double height;
   final List<ServiceColumn> columns;
   final Widget Function(ServiceColumn column) cellOf;
@@ -73,6 +76,7 @@ class ServiceRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8),
       child: Row(
         children: [
+          if (checkbox != null) SizedBox(width: 34, child: checkbox),
           for (final column in columns)
             if (column.width == null)
               Expanded(flex: column.flex, child: _cell(column))
@@ -98,8 +102,12 @@ class ServiceTile extends StatelessWidget {
     required this.columns,
     required this.isAlternate,
     this.isSelected = false,
+    this.isChecked,
     this.onTap,
   });
+
+  /// Whether the row is ticked, or null for a row without a checkbox.
+  final bool? isChecked;
 
   final ServiceItem item;
   final List<ServiceColumn> columns;
@@ -109,19 +117,35 @@ class ServiceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isChecked = this.isChecked;
+
     return Semantics(
-      selected: isSelected,
+      selected: isSelected || (isChecked ?? false),
       child: Material(
         color: isSelected
             ? AppColors.primary
-            : isAlternate
-                ? AppColors.rowAlternate
-                : AppColors.surface,
+            : isChecked ?? false
+                ? AppColors.primarySoft
+                : isAlternate
+                    ? AppColors.rowAlternate
+                    : AppColors.surface,
         child: InkWell(
           onTap: onTap,
           hoverColor: isSelected ? Colors.transparent : null,
           child: ServiceRow(
-              height: kTableRowHeight, columns: columns, cellOf: _cell),
+            height: kTableRowHeight,
+            columns: columns,
+            cellOf: _cell,
+            // The row itself takes the focus and does the same.
+            checkbox: isChecked == null
+                ? null
+                : ExcludeFocus(
+                    child: Checkbox(
+                      value: isChecked,
+                      onChanged: (_) => onTap?.call(),
+                    ),
+                  ),
+          ),
         ),
       ),
     );

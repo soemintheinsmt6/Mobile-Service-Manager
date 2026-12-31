@@ -149,6 +149,81 @@ void main() {
     expect(find.text('1–50 of 50'), findsOneWidget);
   });
 
+  testTrash('several services can be restored at once', (tester) async {
+    addService(1041);
+    addService(1042);
+    addService(1043);
+    final app = await pumpTrash(tester);
+
+    await tester.tap(find.text('1041'));
+    await tester.tap(find.text('1042'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Restore (2)'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('2 services were restored'), findsOneWidget);
+    expect(invoices(app.read(trashServiceItemProvider)), [1043]);
+    expect(invoices(app.read(serviceItemsProvider)),
+        unorderedEquals([1041, 1042]));
+    expect(canRestore(tester), isFalse);
+  });
+
+  testTrash('clicking a selected service again deselects it', (tester) async {
+    addService(1041);
+    await pumpTrash(tester);
+
+    await tester.tap(find.text('1041'));
+    await tester.pumpAndSettle();
+    expect(canRestore(tester), isTrue);
+
+    await tester.tap(find.text('1041'));
+    await tester.pumpAndSettle();
+    expect(canRestore(tester), isFalse);
+  });
+
+  testTrash('the header checkbox selects the whole page or nothing',
+      (tester) async {
+    for (var i = 1; i <= 51; i++) {
+      addService(1000 + i);
+    }
+    final app = await pumpTrash(tester);
+
+    await tester.tap(find.byTooltip('Select all'));
+    await tester.pumpAndSettle();
+    expect(find.text('Restore (50)'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Select all'));
+    await tester.pumpAndSettle();
+    expect(canRestore(tester), isFalse);
+
+    await tester.tap(find.byTooltip('Select all'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Restore (50)'));
+    await tester.pumpAndSettle();
+
+    // 51 - 50 = 1
+    expect(app.read(trashServiceItemProvider), hasLength(1));
+    expect(find.text('1–1 of 1'), findsOneWidget);
+    expect(app.read(serviceItemsProvider.notifier).totalCount, 50);
+  });
+
+  testTrash('changing the page clears the selection', (tester) async {
+    for (var i = 1; i <= 51; i++) {
+      addService(1000 + i);
+    }
+    await pumpTrash(tester);
+    await tester.tap(find.byTooltip('Select all'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Next page'));
+    await tester.pumpAndSettle();
+    expect(canRestore(tester), isFalse);
+
+    await tester.tap(find.byTooltip('Previous page'));
+    await tester.pumpAndSettle();
+    expect(canRestore(tester), isFalse);
+  });
+
   testTrash('restoring keeps an active search', (tester) async {
     addService(1041);
     addService(2000, isTrash: false);

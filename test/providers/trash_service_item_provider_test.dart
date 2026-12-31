@@ -9,7 +9,6 @@ class _FakeRepository extends ServiceItemRepository {
   _FakeRepository() : super(MockObjectBox());
 
   final Map<int, PagedResult<ServiceItem>> trashPages = {};
-  bool restoreShouldSucceed = true;
   bool deleteShouldSucceed = true;
 
   @override
@@ -22,9 +21,7 @@ class _FakeRepository extends ServiceItemRepository {
   }
 
   @override
-  bool restoreServiceItem(int id) {
-    return restoreShouldSucceed;
-  }
+  void restoreServiceItems(Iterable<int> ids) {}
 
   @override
   bool permanentlyDeleteServiceItem(int id) {
@@ -84,18 +81,15 @@ void main() {
       expect(notifier.state.last.invoiceId, 50);
     });
 
-    test('restoreServiceItem decrements totalCount and removes from state', () async {
+    test('restoreServiceItems lowers totalCount and removes from state', () {
       notifier.loadTrashItems();
 
-      final firstId = notifier.state.first.id;
-      final initialTotal = notifier.totalCount;
+      notifier.restoreServiceItems({1, 2, 3}, _FakeWidgetRef());
 
-      repository.restoreShouldSucceed = true;
-
-      await notifier.restoreServiceItem(firstId, _FakeWidgetRef());
-
-      expect(notifier.totalCount, initialTotal - 1);
-      expect(notifier.state.any((item) => item.id == firstId), false);
+      // 80 - 3 in all, and 50 - 3 on the page.
+      expect(notifier.totalCount, 77);
+      expect(notifier.state.length, 47);
+      expect(notifier.state.first.id, 4);
     });
 
     test('permanentlyDelete decrements totalCount and removes from state', () async {

@@ -305,6 +305,7 @@ void main() {
         await pumpScreen(tester, const TrashListScreen(),
             size: size, locale: locale);
         await tap(tester, find.text('1042'));
+        await tap(tester, find.text('1044'));
         await check(tester, 'bin_selected_$suffix');
       });
 

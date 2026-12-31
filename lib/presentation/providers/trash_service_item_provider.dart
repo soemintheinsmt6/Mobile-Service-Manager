@@ -48,16 +48,14 @@ class TrashServiceItemsNotifier extends StateNotifier<List<ServiceItem>> {
   /// Reads the shown services again, keeping the page.
   void refresh() => state = repository.refresh(state);
 
-  Future restoreServiceItem(int id, WidgetRef ref) async {
-    if (repository.restoreServiceItem(id)) {
-      state = state.where((item) => item.id != id).toList();
+  void restoreServiceItems(Set<int> ids, WidgetRef ref) {
+    repository.restoreServiceItems(ids);
 
-      if (_totalCount > 0) {
-        _totalCount--;
-      }
+    final left = state.where((item) => !ids.contains(item.id)).toList();
+    _totalCount -= state.length - left.length;
+    state = left;
 
-      ref.read(trashOperationProvider.notifier).state++;
-    }
+    ref.read(trashOperationProvider.notifier).state++;
   }
 
   Future permanentlyDelete(int id) async {

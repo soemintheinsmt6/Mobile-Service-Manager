@@ -22,7 +22,9 @@ class TrashListScreen extends ConsumerStatefulWidget {
 
 class _TrashListScreenState extends ConsumerState<TrashListScreen> {
   final ScrollController _verticalController = ScrollController();
-  int? _selectedId;
+
+  /// Services on the current page.
+  Set<int> _checkedIds = {};
 
   @override
   void dispose() {
@@ -30,16 +32,22 @@ class _TrashListScreenState extends ConsumerState<TrashListScreen> {
     super.dispose();
   }
 
+  void _toggle(ServiceItem item) => setState(() {
+        if (!_checkedIds.remove(item.id)) _checkedIds.add(item.id);
+      });
+
   void _goToPage(int page) {
+    setState(() => _checkedIds = {});
     final notifier = ref.read(trashServiceItemProvider.notifier);
     notifier.loadTrashItems(page: page, pageSize: notifier.pageSize);
     if (_verticalController.hasClients) _verticalController.jumpTo(0);
   }
 
-  Future<void> _restore(ServiceItem item) async {
+  void _restore(List<ServiceItem> items) {
+    final t = AppLocalizations.of(context)!;
     final notifier = ref.read(trashServiceItemProvider.notifier);
-    await notifier.restoreServiceItem(item.id, ref);
-    if (!mounted) return;
+    notifier.restoreServiceItems({for (final item in items) item.id}, ref);
+    setState(() => _checkedIds = {});
 
     // Fills the page up again, or goes back when it was the last one on it.
     final lastPage = math.max(0, notifier.totalCount - 1) ~/ notifier.pageSize;
@@ -52,8 +60,9 @@ class _TrashListScreenState extends ConsumerState<TrashListScreen> {
     }
 
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content:
-          Text(AppLocalizations.of(context)!.serviceRestored(item.invoiceId)),
+      content: Text(items.length == 1
+          ? t.serviceRestored(items.single.invoiceId)
+          : t.servicesRestored(items.length)),
       backgroundColor: AppColors.success,
     ));
   }
@@ -63,8 +72,8 @@ class _TrashListScreenState extends ConsumerState<TrashListScreen> {
     final t = AppLocalizations.of(context)!;
     final trashItems = ref.watch(trashServiceItemProvider);
     final notifier = ref.read(trashServiceItemProvider.notifier);
-    final selected =
-        trashItems.where((item) => item.id == _selectedId).firstOrNull;
+    final checked =
+        trashItems.where((item) => _checkedIds.contains(item.id)).toList();
 
     return Scaffold(
       body: Column(
@@ -73,9 +82,11 @@ class _TrashListScreenState extends ConsumerState<TrashListScreen> {
             title: t.deletedServiceList,
             actions: [
               FilledButton.icon(
-                onPressed: selected == null ? null : () => _restore(selected),
+                onPressed: checked.isEmpty ? null : () => _restore(checked),
                 icon: const Icon(CupertinoIcons.arrow_uturn_left, size: 16),
-                label: Text(t.restore),
+                label: Text(checked.length > 1
+                    ? '${t.restore} (${checked.length})'
+                    : t.restore),
               ),
             ],
           ),
@@ -83,8 +94,12 @@ class _TrashListScreenState extends ConsumerState<TrashListScreen> {
             child: ServiceTable(
               items: trashItems,
               showAllColumns: true,
-              selectedId: _selectedId,
-              onTap: (item) => setState(() => _selectedId = item.id),
+              checkedIds: _checkedIds,
+              onTap: _toggle,
+              onCheckAll: (isChecked) => setState(() => _checkedIds = {
+                    if (isChecked)
+                      for (final item in trashItems) item.id,
+                  }),
               verticalController: _verticalController,
               emptyState: EmptyState(
                 icon: CupertinoIcons.trash,
