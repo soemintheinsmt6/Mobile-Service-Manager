@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_service_manager/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,7 +18,7 @@ class FaultListScreen extends ConsumerWidget {
     return CatalogView<Fault>(
       title: t.error,
       addLabel: t.addError,
-      icon: Icons.error_outline_rounded,
+      icon: CupertinoIcons.exclamationmark_triangle_fill,
       items: ref.watch(faultsProvider),
       onAdd: (name) => notifier.addFault(Fault(name: name)),
       onRename: (fault, name) => notifier.updateFault(fault..name = name),

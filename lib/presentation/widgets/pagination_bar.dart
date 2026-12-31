@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_service_manager/core/utils/extension.dart';
 import 'package:mobile_service_manager/l10n/app_localizations.dart';
@@ -45,12 +46,12 @@ class PaginationBar extends StatelessWidget {
           Expanded(child: Text(range, style: kMutedTextStyle)),
           IconButton(
             tooltip: t.previousPage,
-            icon: const Icon(Icons.chevron_left),
+            icon: const Icon(CupertinoIcons.chevron_left, size: 15),
             onPressed: page > 0 ? () => onPageChanged(page - 1) : null,
           ),
           IconButton(
             tooltip: t.nextPage,
-            icon: const Icon(Icons.chevron_right),
+            icon: const Icon(CupertinoIcons.chevron_right, size: 15),
             onPressed: (page + 1) * pageSize < totalItems
                 ? () => onPageChanged(page + 1)
                 : null,

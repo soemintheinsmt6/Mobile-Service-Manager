@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_service_manager/l10n/app_localizations.dart';
 
@@ -89,7 +90,7 @@ class DateField extends StatelessWidget {
   Widget build(BuildContext context) => ValueButton(
         text: date?.toString().formattedDate ?? '',
         placeholder: AppLocalizations.of(context)!.selectDate,
-        icon: Icons.calendar_today_outlined,
+        icon: CupertinoIcons.calendar,
         isBoxed: isBoxed,
         onPressed: onPressed,
       );
@@ -128,7 +129,7 @@ class PickerField<T extends Object> extends StatelessWidget {
       text: value == null ? '' : labelOf(value),
       leading: value == null ? null : leadingOf?.call(value),
       placeholder: placeholder ?? AppLocalizations.of(context)!.none,
-      icon: Icons.unfold_more,
+      icon: CupertinoIcons.chevron_up_chevron_down,
       isBoxed: isBoxed,
       onPressed: () => _showMenu<T>(
         context,
@@ -168,7 +169,7 @@ class MultiPickerField<T extends Object> extends StatelessWidget {
     return ValueButton(
       text: values.map(labelOf).join(', '),
       placeholder: placeholder,
-      icon: Icons.unfold_more,
+      icon: CupertinoIcons.chevron_up_chevron_down,
       onPressed: () {
         // The menu outlives rebuilds of this widget, so it keeps its own copy.
         final selected = [...values];
@@ -308,8 +309,8 @@ class _MenuState<T extends Object> extends State<_Menu<T>> {
     final isSearchable = widget.options.length >= _searchThreshold;
     final options = [
       if (widget.clearLabel != null && _query.isEmpty) null,
-      ...widget.options.where((option) =>
-          widget.labelOf(option).toLowerCase().contains(_query)),
+      ...widget.options.where(
+          (option) => widget.labelOf(option).toLowerCase().contains(_query)),
     ];
 
     return Material(
@@ -382,7 +383,7 @@ class _MenuState<T extends Object> extends State<_Menu<T>> {
               SizedBox(
                 width: 15,
                 child: isSelected
-                    ? const Icon(Icons.check,
+                    ? const Icon(CupertinoIcons.checkmark,
                         size: 15, color: AppColors.primary)
                     : null,
               ),

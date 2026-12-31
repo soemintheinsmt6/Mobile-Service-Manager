@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile_service_manager/core/constants/constants.dart';
@@ -123,7 +124,7 @@ class _RevenueScreenState extends ConsumerState<RevenueScreen> {
                   const SizedBox(height: 22),
                   if (revenueData == null)
                     EmptyState(
-                      icon: Icons.bar_chart_rounded,
+                      icon: CupertinoIcons.chart_bar_alt_fill,
                       title: t.noDataAvailable,
                     )
                   else
@@ -176,8 +177,7 @@ class _RevenueScreenState extends ConsumerState<RevenueScreen> {
                     labelOf: (isIssueDate) =>
                         isIssueDate ? t.issueDate : t.deliveryDate,
                     isBoxed: true,
-                    onChanged: (value) =>
-                        setState(() => _isIssueDate = value!),
+                    onChanged: (value) => setState(() => _isIssueDate = value!),
                   ),
                 ),
                 _itemFilter(t.brand, ref.watch(brandsProvider),

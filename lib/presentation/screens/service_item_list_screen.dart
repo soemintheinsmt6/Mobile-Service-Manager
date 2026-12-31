@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_service_manager/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -214,9 +215,8 @@ class _ServiceItemListScreenState extends ConsumerState<ServiceItemListScreen> {
 
     // Search results arrive all at once, so they are paged here.
     final lastPage = totalItems == 0 ? 0 : (totalItems - 1) ~/ _itemsPerPage;
-    final page = isSearchActive
-        ? _searchPage.clamp(0, lastPage)
-        : notifier.currentPage;
+    final page =
+        isSearchActive ? _searchPage.clamp(0, lastPage) : notifier.currentPage;
     final items = isSearchActive
         ? serviceItems.skip(page * _itemsPerPage).take(_itemsPerPage).toList()
         : serviceItems;
@@ -247,12 +247,12 @@ class _ServiceItemListScreenState extends ConsumerState<ServiceItemListScreen> {
             onTap: _select,
             emptyState: isSearchActive
                 ? EmptyState(
-                    icon: Icons.search_off,
+                    icon: CupertinoIcons.search,
                     title: t.emptySearch,
                     message: t.emptySearchHint,
                   )
                 : EmptyState(
-                    icon: Icons.assignment_outlined,
+                    icon: CupertinoIcons.doc_text_fill,
                     title: t.emptyServices,
                     message: t.emptyServicesHint,
                   ),
@@ -295,8 +295,8 @@ class _ServiceItemListScreenState extends ConsumerState<ServiceItemListScreen> {
             filled: true,
             fillColor: AppColors.hover,
             hoverColor: Colors.transparent,
-            prefixIcon:
-                const Icon(Icons.search, size: 16, color: AppColors.textMuted),
+            prefixIcon: const Icon(CupertinoIcons.search,
+                size: 16, color: AppColors.textMuted),
             // As tall as the field, which otherwise shrinks to its text.
             prefixIconConstraints: const BoxConstraints.tightFor(
                 width: 28, height: kControlHeight),
@@ -315,19 +315,19 @@ class _ServiceItemListScreenState extends ConsumerState<ServiceItemListScreen> {
       IconButton(
         tooltip: t.moreFilters,
         onPressed: _openFilters,
-        icon: const Icon(Icons.tune),
+        icon: const Icon(CupertinoIcons.slider_horizontal_3),
       ),
       if (isCompact)
         IconButton.filled(
           tooltip: t.newService,
           color: Colors.white,
           onPressed: _addService,
-          icon: const Icon(Icons.add),
+          icon: const Icon(CupertinoIcons.add),
         )
       else
         FilledButton.icon(
           onPressed: _addService,
-          icon: const Icon(Icons.add, size: 16),
+          icon: const Icon(CupertinoIcons.add, size: 16),
           label: Text(t.newService),
         ),
     ];
@@ -339,12 +339,12 @@ class _ServiceItemListScreenState extends ConsumerState<ServiceItemListScreen> {
       menuChildren: [
         MenuItemButton(
           onPressed: () => _export(items, _ExportType.excel),
-          leadingIcon: const Icon(Icons.table_chart_outlined, size: 18),
+          leadingIcon: const Icon(CupertinoIcons.table, size: 18),
           child: const Text('Excel'),
         ),
         MenuItemButton(
           onPressed: () => _export(items, _ExportType.pdf),
-          leadingIcon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
+          leadingIcon: const Icon(CupertinoIcons.doc_richtext, size: 18),
           child: const Text('PDF'),
         ),
       ],
@@ -352,7 +352,7 @@ class _ServiceItemListScreenState extends ConsumerState<ServiceItemListScreen> {
         final onPressed = items.isEmpty
             ? null
             : () => controller.isOpen ? controller.close() : controller.open();
-        const icon = Icon(Icons.file_download_outlined, size: 18);
+        const icon = Icon(CupertinoIcons.square_arrow_down, size: 18);
 
         return isCompact
             ? IconButton(tooltip: t.export, onPressed: onPressed, icon: icon)

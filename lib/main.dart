@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -135,7 +136,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
                 title: t.workshop,
                 items: [
                   (
-                    icon: Icons.assignment_outlined,
+                    icon: CupertinoIcons.doc_text,
                     color: AppColors.primary,
                     label: t.serviceList,
                   ),
@@ -145,17 +146,17 @@ class _MainScreenState extends ConsumerState<MainScreen> {
                 title: t.catalogue,
                 items: [
                   (
-                    icon: Icons.phone_android_rounded,
+                    icon: CupertinoIcons.tag,
                     color: AppColors.indigo,
                     label: t.brand,
                   ),
                   (
-                    icon: Icons.engineering_outlined,
+                    icon: CupertinoIcons.person,
                     color: AppColors.orange,
                     label: t.technician,
                   ),
                   (
-                    icon: Icons.error_outline_rounded,
+                    icon: CupertinoIcons.exclamationmark_triangle,
                     color: AppColors.red,
                     label: t.error,
                   ),
@@ -165,17 +166,17 @@ class _MainScreenState extends ConsumerState<MainScreen> {
                 title: t.records,
                 items: [
                   (
-                    icon: Icons.delete_outline,
+                    icon: CupertinoIcons.trash,
                     color: AppColors.grey,
                     label: t.bin,
                   ),
                   (
-                    icon: Icons.bar_chart_rounded,
+                    icon: CupertinoIcons.chart_bar,
                     color: AppColors.green,
                     label: t.revenue,
                   ),
                   (
-                    icon: Icons.settings_outlined,
+                    icon: CupertinoIcons.gear_alt,
                     color: AppColors.grey,
                     label: t.setting,
                   ),

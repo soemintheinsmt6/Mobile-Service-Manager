@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_service_manager/l10n/app_localizations.dart';
 
@@ -71,7 +72,7 @@ class CatalogView<T extends Item> extends StatelessWidget {
             actions: [
               FilledButton.icon(
                 onPressed: () => _add(context),
-                icon: const Icon(Icons.add, size: 16),
+                icon: const Icon(CupertinoIcons.add, size: 16),
                 label: Text(addLabel),
               ),
             ],
@@ -130,7 +131,7 @@ class CatalogView<T extends Item> extends StatelessWidget {
             tooltip: t.edit,
             iconSize: 16,
             color: AppColors.textMuted,
-            icon: const Icon(Icons.edit_outlined),
+            icon: const Icon(CupertinoIcons.square_pencil),
             onPressed: () => _rename(context, item),
           ),
           if (onDelete != null)
@@ -138,7 +139,7 @@ class CatalogView<T extends Item> extends StatelessWidget {
               tooltip: t.delete,
               iconSize: 16,
               color: AppColors.danger,
-              icon: const Icon(Icons.delete_outline),
+              icon: const Icon(CupertinoIcons.trash),
               onPressed: () => _delete(context, item),
             ),
         ],

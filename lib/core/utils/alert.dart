@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_service_manager/l10n/app_localizations.dart';
 
@@ -82,7 +83,7 @@ class _SlideInMessageState extends State<_SlideInMessage>
           child: Row(
             children: [
               const Icon(
-                Icons.error_outline_rounded,
+                CupertinoIcons.exclamationmark_triangle_fill,
                 color: Colors.white,
                 size: 20,
               ),

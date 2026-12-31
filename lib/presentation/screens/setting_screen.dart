@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile_service_manager/core/constants/app_colors.dart';
@@ -149,7 +150,7 @@ class _SettingScreenState extends ConsumerState<SettingScreen> {
                   OutlinedButton.icon(
                     onPressed: () => showCustomDialog(context,
                         width: 380, child: const InfoCard()),
-                    icon: const Icon(Icons.info_outline, size: 18),
+                    icon: const Icon(CupertinoIcons.info_circle, size: 18),
                     label: Text(t.about),
                   ),
                 ],
@@ -167,7 +168,7 @@ class _SettingScreenState extends ConsumerState<SettingScreen> {
                         children: [
                           _languageCard(t),
                           _card(
-                            icon: Icons.backup_outlined,
+                            icon: CupertinoIcons.cloud_upload_fill,
                             color: AppColors.primary,
                             title: t.createBackup,
                             description: t.backupDescription,
@@ -179,7 +180,7 @@ class _SettingScreenState extends ConsumerState<SettingScreen> {
                             ],
                           ),
                           _card(
-                            icon: Icons.settings_backup_restore,
+                            icon: CupertinoIcons.arrow_counterclockwise,
                             color: AppColors.orange,
                             title: t.restoreData,
                             description: t.restoreDescription,
@@ -215,7 +216,7 @@ class _SettingScreenState extends ConsumerState<SettingScreen> {
 
   Widget _languageCard(AppLocalizations t) {
     return _card(
-      icon: Icons.language,
+      icon: CupertinoIcons.globe,
       color: AppColors.indigo,
       title: t.language,
       actions: [

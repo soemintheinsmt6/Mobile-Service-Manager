@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_service_manager/l10n/app_localizations.dart';
 
@@ -40,7 +41,7 @@ class TitledPanel extends StatelessWidget {
                   IconButton(
                     tooltip: t.close,
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close),
+                    icon: const Icon(CupertinoIcons.xmark, size: 15),
                   ),
               ],
             ),

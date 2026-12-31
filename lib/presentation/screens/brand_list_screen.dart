@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_service_manager/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,7 +18,7 @@ class BrandListScreen extends ConsumerWidget {
     return CatalogView<Brand>(
       title: t.brand,
       addLabel: t.addBrand,
-      icon: Icons.phone_android_rounded,
+      icon: CupertinoIcons.tag_fill,
       items: ref.watch(brandsProvider),
       onAdd: (name) => notifier.addBrand(Brand(name: name)),
       onRename: (brand, name) => notifier.updateBrand(brand..name = name),

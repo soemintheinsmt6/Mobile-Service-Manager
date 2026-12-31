@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -277,7 +278,7 @@ void main() {
       _testApp('the new service dialog fits at $suffix', (tester) async {
         await pumpScreen(tester, const MainScreen(),
             size: size, locale: locale);
-        await tap(tester, find.byIcon(Icons.add));
+        await tap(tester, find.byIcon(CupertinoIcons.add));
         expect(find.byType(ServiceItemForm), findsOneWidget);
         await check(tester, 'new_$suffix');
       });
@@ -285,7 +286,7 @@ void main() {
       _testApp('the filters dialog fits at $suffix', (tester) async {
         await pumpScreen(tester, const MainScreen(),
             size: size, locale: locale);
-        await tap(tester, find.byIcon(Icons.tune));
+        await tap(tester, find.byIcon(CupertinoIcons.slider_horizontal_3));
         expect(find.byType(Dialog), findsOneWidget);
         await check(tester, 'search_$suffix');
       });
@@ -295,14 +296,14 @@ void main() {
             size: size, locale: locale);
         await tester.enterText(find.byType(TextField), 'Aung');
         await tester.pumpAndSettle(const Duration(milliseconds: 300));
-        expect(find.byIcon(Icons.file_download_outlined), findsOneWidget);
+        expect(find.byIcon(CupertinoIcons.square_arrow_down), findsOneWidget);
         await check(tester, 'results_$suffix');
       });
 
       _testApp('the about dialog fits at $suffix', (tester) async {
         await pumpScreen(tester, const SettingScreen(),
             size: size, locale: locale);
-        await tap(tester, find.byIcon(Icons.info_outline));
+        await tap(tester, find.byIcon(CupertinoIcons.info_circle));
         await check(tester, 'about_$suffix');
       });
     }
@@ -519,8 +520,8 @@ void main() {
   _testApp('a brand can be renamed with the Enter key', (tester) async {
     final renamed = <String>[];
     await pumpScreen(tester, const BrandListScreen());
-    final container = ProviderScope.containerOf(
-        tester.element(find.byType(BrandListScreen)));
+    final container =
+        ProviderScope.containerOf(tester.element(find.byType(BrandListScreen)));
     final objectBox = container.read(objectBoxProvider) as MockObjectBox;
     when(objectBox.insertBrand(any)).thenAnswer((call) {
       renamed.add((call.positionalArguments.single as Brand).name);

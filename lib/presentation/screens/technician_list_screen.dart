@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_service_manager/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,7 +18,7 @@ class TechnicianListScreen extends ConsumerWidget {
     return CatalogView<Technician>(
       title: t.technician,
       addLabel: t.addTechnician,
-      icon: Icons.engineering_outlined,
+      icon: CupertinoIcons.person_fill,
       items: ref.watch(techniciansProvider),
       onAdd: (name) => notifier.addTechnician(Technician(name: name)),
       onRename: (technician, name) =>

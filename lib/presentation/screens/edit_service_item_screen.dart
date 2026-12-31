@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_service_manager/l10n/app_localizations.dart';
@@ -134,7 +135,7 @@ class _EditServiceItemState extends ConsumerState<EditServiceItemScreen> {
               color: AppColors.primarySoft,
               borderRadius: BorderRadius.circular(11),
             ),
-            child: const Icon(Icons.phone_android_rounded,
+            child: const Icon(CupertinoIcons.device_phone_portrait,
                 size: 23, color: AppColors.primary),
           ),
           Expanded(
@@ -156,7 +157,7 @@ class _EditServiceItemState extends ConsumerState<EditServiceItemScreen> {
             tooltip: t.close,
             color: AppColors.textMuted,
             onPressed: _close,
-            icon: const Icon(Icons.close),
+            icon: const Icon(CupertinoIcons.xmark, size: 15),
           ),
         ],
       ),
