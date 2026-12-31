@@ -103,20 +103,6 @@ ThemeData buildAppTheme() {
         shape: buttonShape,
       ),
     ),
-    segmentedButtonTheme: SegmentedButtonThemeData(
-      style: SegmentedButton.styleFrom(
-        // It is 40 high at standard density and ignores minimumSize. Each step
-        // of density is 4 pixels, so this makes it kControlHeight.
-        visualDensity: const VisualDensity(vertical: (kControlHeight - 40) / 4),
-        padding: buttonPadding,
-        shape: buttonShape,
-        textStyle: buttonText,
-        foregroundColor: AppColors.text,
-        selectedForegroundColor: Colors.white,
-        selectedBackgroundColor: AppColors.primary,
-        side: const BorderSide(color: AppColors.inputBorder),
-      ),
-    ),
     menuButtonTheme: MenuButtonThemeData(
       style: MenuItemButton.styleFrom(
         minimumSize: const Size(0, 34),

@@ -17,6 +17,7 @@ import '../../core/utils/date_time_picker.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/page_header.dart';
 import '../widgets/picker_field.dart';
+import '../widgets/segmented_control.dart';
 import '../widgets/text_fields/labeled_field.dart';
 
 enum DateType { specific, from, to }
@@ -148,15 +149,10 @@ class _RevenueScreenState extends ConsumerState<RevenueScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SegmentedButton<bool>(
-              showSelectedIcon: false,
-              segments: [
-                ButtonSegment(value: false, label: Text(t.specificDate)),
-                ButtonSegment(value: true, label: Text(t.fromDateToDate)),
-              ],
-              selected: {_isDateRangeMode},
-              onSelectionChanged: (selection) =>
-                  setState(() => _isDateRangeMode = selection.first),
+            SegmentedControl(
+              segments: {false: t.specificDate, true: t.fromDateToDate},
+              selected: _isDateRangeMode,
+              onChanged: (value) => setState(() => _isDateRangeMode = value),
             ),
             const SizedBox(height: 14),
             Wrap(

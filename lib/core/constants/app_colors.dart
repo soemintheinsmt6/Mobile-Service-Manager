@@ -22,6 +22,7 @@ class AppColors {
   static const Color surfaceMuted = Color(0xFFFAFAFB);
   static const Color rowAlternate = Color(0xFFF7F7F9);
   static const Color hover = Color(0xFFEDEDF0);
+  static const Color segmentTrack = Color(0xFFE6E6EA);
   static const Color border = Color(0xFFE3E3E6);
   static const Color inputBorder = Color(0xFFD2D2D7);
 

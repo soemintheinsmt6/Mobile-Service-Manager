@@ -117,6 +117,7 @@ lib/
 │       ├── pagination_bar.dart            # Table paging
 │       ├── picker_field.dart              # Pop-up menus & date fields
 │       ├── revenue_card.dart              # Revenue totals
+│       ├── segmented_control.dart         # Choice between a few options
 │       ├── service_draft.dart             # Unsaved values of a service
 │       ├── service_fields.dart            # Fields of a service
 │       ├── service_table.dart             # Service item table

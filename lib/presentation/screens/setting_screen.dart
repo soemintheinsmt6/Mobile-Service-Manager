@@ -16,6 +16,7 @@ import 'package:mobile_service_manager/presentation/widgets/icon_tile.dart';
 import 'package:mobile_service_manager/presentation/widgets/info_card.dart';
 import 'package:mobile_service_manager/presentation/widgets/loading_overlay.dart';
 import 'package:mobile_service_manager/presentation/widgets/page_header.dart';
+import 'package:mobile_service_manager/presentation/widgets/segmented_control.dart';
 
 class SettingScreen extends ConsumerStatefulWidget {
   const SettingScreen({super.key});
@@ -220,16 +221,11 @@ class _SettingScreenState extends ConsumerState<SettingScreen> {
       color: AppColors.indigo,
       title: t.language,
       actions: [
-        SegmentedButton<String>(
-          showSelectedIcon: false,
-          segments: [
-            ButtonSegment(value: 'en', label: Text(t.english)),
-            ButtonSegment(value: 'my', label: Text(t.burmese)),
-          ],
-          selected: {ref.watch(localeProvider).languageCode},
-          onSelectionChanged: (selection) => ref
-              .read(localeProvider.notifier)
-              .setLocale(Locale(selection.first)),
+        SegmentedControl(
+          segments: {'en': t.english, 'my': t.burmese},
+          selected: ref.watch(localeProvider).languageCode,
+          onChanged: (code) =>
+              ref.read(localeProvider.notifier).setLocale(Locale(code)),
         ),
       ],
     );
