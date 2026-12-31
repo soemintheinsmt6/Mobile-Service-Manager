@@ -8,6 +8,9 @@ class CustomCheckBox extends StatelessWidget {
       required this.onChanged,
       super.key});
 
+  /// The space after the name.
+  static const endPadding = 8.0;
+
   final String name;
   final bool value;
   final ValueChanged<bool> onChanged;
@@ -18,7 +21,7 @@ class CustomCheckBox extends StatelessWidget {
       borderRadius: BorderRadius.circular(kRadius),
       onTap: () => onChanged(!value),
       child: Padding(
-        padding: const EdgeInsets.only(right: 10),
+        padding: const EdgeInsets.only(right: endPadding),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [

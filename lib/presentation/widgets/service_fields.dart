@@ -108,23 +108,27 @@ class ServiceFields extends ConsumerWidget {
           ),
           FormRow(
             label: t.accessories,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              spacing: 10,
-              children: [
-                CustomCheckBox(
-                  name: 'SIM',
-                  value: draft.simIncluded,
-                  onChanged: (value) =>
-                      draft.change(() => draft.simIncluded = value),
-                ),
-                CustomCheckBox(
-                  name: 'SD',
-                  value: draft.sdIncluded,
-                  onChanged: (value) =>
-                      draft.change(() => draft.sdIncluded = value),
-                ),
-              ],
+            child: Padding(
+              padding: const EdgeInsets.only(
+                  right: FormRow.iconSpace - CustomCheckBox.endPadding),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                spacing: 4,
+                children: [
+                  CustomCheckBox(
+                    name: 'SIM',
+                    value: draft.simIncluded,
+                    onChanged: (value) =>
+                        draft.change(() => draft.simIncluded = value),
+                  ),
+                  CustomCheckBox(
+                    name: 'SD',
+                    value: draft.sdIncluded,
+                    onChanged: (value) =>
+                        draft.change(() => draft.sdIncluded = value),
+                  ),
+                ],
+              ),
             ),
           ),
         ],
@@ -202,6 +206,7 @@ class ServiceFields extends ConsumerWidget {
             ),
             FormRow(
               label: t.profit,
+              endsWithIcon: false,
               child: Text(
                 draft.profit.toMMks(),
                 textAlign: TextAlign.end,

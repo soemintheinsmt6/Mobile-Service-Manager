@@ -9,6 +9,7 @@ import '../../core/constants/constants.dart';
 import '../../core/utils/decoration.dart';
 import '../../core/utils/extension.dart';
 import '../../data/models/item.dart';
+import 'form_section.dart';
 
 /// Shows a value and an icon, and runs [onPressed] when clicked. Fits inside a
 /// FormRow, or draws its own box when [isBoxed].
@@ -65,7 +66,11 @@ class ValueButton extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              Icon(icon, size: 15, color: AppColors.textMuted),
+              // With the padding and spacing, this fills FormRow.iconSpace.
+              SizedBox(
+                width: FormRow.iconSpace - 8,
+                child: Icon(icon, size: 15, color: AppColors.textMuted),
+              ),
             ],
           ),
         ),

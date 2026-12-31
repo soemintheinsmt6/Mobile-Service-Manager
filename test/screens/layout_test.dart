@@ -325,6 +325,44 @@ void main() {
     await check(tester, 'details_edited_800_en');
   });
 
+  _testApp('the values of a form end on one line', (tester) async {
+    await pumpScreen(tester, const MainScreen());
+    await tap(tester, find.text('New Service'));
+
+    // The space between the last text of a row and the end of the row.
+    double gap(String label) {
+      final row =
+          find.ancestor(of: find.text(label), matching: find.byType(FormRow));
+      final texts = find.descendant(of: row, matching: find.byType(Text));
+      return tester.getRect(row).right - tester.getRect(texts.last).right;
+    }
+
+    for (final label in [
+      'Invoice ID', 'Issue Date', 'Brand', 'Model', 'Accessories', //
+      'Error', 'Technician', 'Remark', 'Price',
+    ]) {
+      expect(gap(label), moreOrLessEquals(30, epsilon: 0.5), reason: label);
+    }
+
+    // Typed text ends there too.
+    await tester.enterText(textField('Model'), 'Mate 70');
+    await tester.pumpAndSettle();
+    final row = find.ancestor(
+        of: textField('Model'), matching: find.byType(FormRow));
+    final text = tester
+        .state<EditableTextState>(
+            find.descendant(of: row, matching: find.byType(EditableText)))
+        .renderEditable;
+    final end = text.localToGlobal(text
+        .getBoxesForSelection(
+            const TextSelection(baseOffset: 0, extentOffset: 7))
+        .last
+        .toRect()
+        .centerRight);
+    expect(tester.getRect(row).right - end.dx,
+        moreOrLessEquals(30, epsilon: 0.5));
+  });
+
   _testApp('a service can be added', (tester) async {
     await pumpScreen(tester, const MainScreen());
     await tap(tester, find.text('New Service'));

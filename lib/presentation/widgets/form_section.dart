@@ -67,11 +67,18 @@ class FormRow extends StatefulWidget {
     super.key,
     required this.label,
     required this.child,
+    this.endsWithIcon = true,
     this.onTap,
   });
 
+  /// The space at the end of a row for the icon of a ValueButton.
+  static const iconSpace = 24.0;
+
   final String label;
   final Widget child;
+
+  /// When false, leaves [iconSpace] empty so that all values line up.
+  final bool endsWithIcon;
 
   /// Runs when the user clicks beside the control.
   final VoidCallback? onTap;
@@ -94,7 +101,8 @@ class _FormRowState extends State<FormRow> {
         onTap: widget.onTap,
         child: Container(
           constraints: const BoxConstraints(minHeight: kFormRowHeight),
-          padding: const EdgeInsets.only(left: 12, right: 10),
+          padding: EdgeInsets.only(
+              left: 12, right: widget.endsWithIcon ? 6 : 6 + FormRow.iconSpace),
           child: Row(
             spacing: 10,
             children: [
@@ -144,6 +152,10 @@ class FormTextRow extends StatefulWidget {
 }
 
 class _FormTextRowState extends State<FormTextRow> {
+  /// A text field keeps this much room for the cursor after its text, but
+  /// not after its hint.
+  static const _cursorSpace = 3.0;
+
   final _focusNode = FocusNode();
 
   @override
@@ -159,26 +171,34 @@ class _FormTextRowState extends State<FormTextRow> {
     return FormRow(
       label: widget.label,
       onTap: _focusNode.requestFocus,
-      child: Semantics(
-        label: widget.label,
-        child: TextField(
-          controller: widget.controller,
-          focusNode: _focusNode,
-          autofocus: widget.autofocus,
-          maxLines: widget.isMultiline ? null : 1,
-          textAlign: TextAlign.end,
-          style: kDefaultTextStyle,
-          textInputAction: widget.isMultiline
-              ? TextInputAction.newline
-              : onSubmitted == null
-                  ? TextInputAction.next
-                  : TextInputAction.done,
-          onSubmitted: onSubmitted == null ? null : (_) => onSubmitted(),
-          decoration: InputDecoration.collapsed(
-            hintText: widget.hintText,
-            hintStyle: kDefaultTextStyle.copyWith(color: AppColors.hintColor),
-          ).copyWith(
-            contentPadding: const EdgeInsets.symmetric(vertical: 7),
+      child: Padding(
+        padding: const EdgeInsets.only(right: FormRow.iconSpace - _cursorSpace),
+        child: Semantics(
+          label: widget.label,
+          child: TextField(
+            controller: widget.controller,
+            focusNode: _focusNode,
+            autofocus: widget.autofocus,
+            maxLines: widget.isMultiline ? null : 1,
+            textAlign: TextAlign.end,
+            style: kDefaultTextStyle,
+            textInputAction: widget.isMultiline
+                ? TextInputAction.newline
+                : onSubmitted == null
+                    ? TextInputAction.next
+                    : TextInputAction.done,
+            onSubmitted: onSubmitted == null ? null : (_) => onSubmitted(),
+            decoration: const InputDecoration.collapsed(hintText: null).copyWith(
+              hint: Padding(
+                padding: const EdgeInsets.only(right: _cursorSpace),
+                child: Text(
+                  widget.hintText ?? '',
+                  textAlign: TextAlign.end,
+                  style: kDefaultTextStyle.copyWith(color: AppColors.hintColor),
+                ),
+              ),
+              contentPadding: const EdgeInsets.symmetric(vertical: 7),
+            ),
           ),
         ),
       ),
